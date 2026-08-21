@@ -287,12 +287,13 @@ export default function AboutSection() {
                 {/* TITLE BAR */}
                 <div className="bg-gradient-to-r from-[#ff71ce] via-[#fbcfe8] to-[#f4f4f6] px-3 py-2 border-b-2 border-black flex items-center justify-between select-none shrink-0">
                   <div className="flex items-center gap-2 truncate">
-                  <span className="text-[10px] text-[#1e1e2f] leading-none">
-                    ■
-                  </span>
+                    <span className="status-live-dot inline-block shrink-0" />
                     <span className="font-bold text-xs uppercase text-[#1e1e2f] tracking-wider truncate">
-                    SYSTEM_MANIFEST.EXE
-                  </span>
+                      SYSTEM_MANIFEST.EXE
+                    </span>
+                    <span className="hidden sm:inline-block text-[9px] font-mono bg-black/10 px-1.5 py-0.5 rounded text-[#1e1e2f] font-semibold border border-black/10">
+                      LIVE
+                    </span>
                   </div>
                   <WindowControls closeColor="#ff2a85" />
                 </div>
