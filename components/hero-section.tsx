@@ -4,17 +4,35 @@ import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { useGlitch } from "react-powerglitch"
 import localFont from "next/font/local"
+import Hero3DCity from "@/components/hero-3d-city"
 
+const Hacked_KerX = localFont({
+  src: "../public/fonts/Hacked-KerX.ttf",
+  variable: "--custom-font",
+})
 
 export default function HeroSection() {
+  // Main title glitch with pink/cyan slice tear
   const glitch = useGlitch({
     timing: {
       duration: 3950,
     },
     shake: false,
+    glitchTimeSpan: {
+      start: 0.15,
+      end: 0.75,
+    },
+    slice: {
+      count: 7,
+      velocity: 15,
+      minHeight: 0.02,
+      maxHeight: 0.14,
+      hueRotate: false,
+    },
   })
 
-  const targetDate = new Date("2025-03-21T23:59:00").getTime();
+  const targetDate = new Date("2025-03-21T23:59:00").getTime()
+
   const [timeLeft, setTimeLeft] = useState({
     days: "00",
     hours: "00",
@@ -22,7 +40,7 @@ export default function HeroSection() {
     seconds: "00",
   })
 
-  // Add Devfolio script
+  // Devfolio script
   useEffect(() => {
     const script = document.createElement("script")
     script.src = "https://apply.devfolio.co/v2/sdk.js"
@@ -37,113 +55,302 @@ export default function HeroSection() {
     }
   }, [])
 
-  // Countdown timer logic
+  // Countdown
   function calculateTimeLeft() {
-    const now = new Date().getTime();
-    const difference = targetDate - now;
+    const now = new Date().getTime()
+    const difference = targetDate - now
 
-    if (difference <= 0) return {
-      days: "00",
-      hours: "00",
-      minutes: "00",
-      seconds: "00"
-    };
+    if (difference <= 0) {
+      return {
+        days: "00",
+        hours: "00",
+        minutes: "00",
+        seconds: "00",
+      }
+    }
 
     return {
-      days: formatTime(Math.floor(difference / (1000 * 60 * 60 * 24))),
-      hours: formatTime(Math.floor((difference / (1000 * 60 * 60)) % 24)),
-      minutes: formatTime(Math.floor((difference / 1000 / 60) % 60)),
-      seconds: formatTime(Math.floor((difference / 1000) % 60)),
-    };
+      days: formatTime(
+          Math.floor(difference / (1000 * 60 * 60 * 24))
+      ),
+      hours: formatTime(
+          Math.floor((difference / (1000 * 60 * 60)) % 24)
+      ),
+      minutes: formatTime(
+          Math.floor((difference / (1000 * 60)) % 60)
+      ),
+      seconds: formatTime(
+          Math.floor((difference / 1000) % 60)
+      ),
+    }
   }
 
   function formatTime(time: number) {
-    return time < 10 ? `0${time}` : `${time}`;
+    return time < 10 ? `0${time}` : `${time}`
   }
 
-  // Set up timer interval
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
-    }, 1000);
+    setTimeLeft(calculateTimeLeft())
 
-    return () => clearInterval(timer);
-  }, []);
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft())
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [])
 
   const container = {
-    hidden: { opacity: 0 },
+    hidden: {
+      opacity: 0,
+    },
     show: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
+        staggerChildren: 0.18,
+        delayChildren: 0.25,
       },
     },
   }
 
   const item = {
-    hidden: { y: 20, opacity: 0 },
-    show: { y: 0, opacity: 1, transition: { duration: 0.8, ease: "easeOut" } },
+    hidden: {
+      y: 20,
+      opacity: 0,
+    },
+    show: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut",
+      },
+    },
   }
 
   return (
-      <section id="home" className="relative min-h-screen overflow-hidden">
+      <section id="home" className="relative min-h-screen select-none overflow-hidden bg-[#080b24]">
+        {/* 3D Animated 1980s Miami City Night Scene */}
+        <Hero3DCity />
 
-  {/* Background video */}
-  <img
-    src="/bg.jpg"
-    className="absolute inset-0 w-full h-full z-0"
-  />
-  {/* Dark overlay */}
-  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_#3b820000,_#000000)]" />
-  <div className="absolute inset-0 bg-black/40 z-10" />
+        {/* Ambient Dark Gradient Vignette for High Text Readability */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080b24] via-transparent to-[#080b24]/60 pointer-events-none z-[1]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(8,11,36,0.65)_100%)] pointer-events-none z-[1]" />
 
-  {/* Website content */}
-  <div className="relative z-20 min-h-screen flex flex-col">
+        {/* Hero Interactive UI Layer */}
+        <div className="relative z-10 min-h-screen flex flex-col justify-between pt-24 pb-8 sm:pb-12">
+          {/* Main Hero Header / Title & CTA */}
+          <div className="flex-1 flex items-center justify-center">
+            <motion.div
+                className="container mx-auto px-4 text-center max-w-4xl"
+                variants={container}
+                initial="hidden"
+                animate="show"
+            >
+              {/* Event Badge / Tagline */}
+              <motion.div variants={item} className="inline-block mb-3 sm:mb-4">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#211044]/80 border border-[#ff2d8d]/50 text-[#22d3ee] text-xs sm:text-sm font-mono uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_rgba(255,45,141,0.3)]">
+                  <span className="w-2 h-2 rounded-full bg-[#22d3ee] animate-ping" />
+                  <span>North India&apos;s Premier Hackathon</span>
+                </div>
+              </motion.div>
 
-    <div className="h-20"></div>
+              {/* HACK 6.0 Glitch Title */}
+              <motion.div variants={item} className="relative">
+                <h1
+                    className={`
+                  relative
+                  z-10
+                  text-7xl
+                  sm:text-9xl
+                  md:text-[10rem]
+                  lg:text-[11rem]
+                  font-bold
+                  leading-none
+                  mb-4
+                  sm:mb-6
+                  text-white
+                  ${Hacked_KerX.className}
+                `}
+                >
+                  {/* HACK with glitch-only cyan/pink RGB split */}
+                  <span className="relative inline-block">
+                    {/* Cyan Glitch Clone */}
+                    <span
+                        ref={glitch.ref}
+                        aria-hidden="true"
+                        className="
+                      absolute
+                      inset-0
+                      text-[#22d3ee]
+                      opacity-80
+                      pointer-events-none
+                      mix-blend-screen
+                      drop-shadow-[0_0_20px_#22d3ee]
+                    "
+                    >
+                      HACK
+                    </span>
 
-    <div className="flex-1 flex items-center justify-center">
+                    {/* Base HACK text */}
+                    <span
+                        className="
+                      relative
+                      z-10
+                      inline-block
+                      text-[#ff2d8d]
+                      drop-shadow-[0_0_25px_rgba(255,45,141,0.85)]
+                    "
+                    >
+                      HACK
+                    </span>
+                  </span>{" "}
 
-      <motion.div
-        className="container mx-auto px-4 text-center"
-        variants={container}
-        initial="hidden"
-        animate="show"
-      >
+                  {/* 6.0 */}
+                  <span
+                      className="
+                    text-white
+                    drop-shadow-[0_0_25px_rgba(34,211,238,0.85)]
+                  "
+                  >
+                    6.0
+                  </span>
+                </h1>
+              </motion.div>
 
-        <motion.div variants={item}>
-          <h1 className="text-9xl sm:text-9xl md:text-11xl font-bold text-white">
-            HACK 6.0
-          </h1>
-        </motion.div>
+              {/* Hackathon Description */}
+              <motion.p
+                  variants={item}
+                  className="max-w-2xl mx-auto text-gray-200 text-sm sm:text-base md:text-lg font-mono leading-relaxed mb-6 sm:mb-8 text-shadow-sm px-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+              >
+                Cruise into the future of innovation. Join over 1,000+ passionate creators, developers, and visionaries for a 36-hour adrenaline-fueled building experience.
+              </motion.p>
 
-        {/* Devfolio button */}
-        <motion.div
-          variants={item}
-          className="flex justify-center mt-12"
-        >
-          <div
-            className="apply-button"
-            data-hackathon-slug="hack-1158"
-            data-button-theme="dark-inverted"
-            style={{ height: "44px", width: "312px" }}
-          >
-            Apply with Devfolio
+              {/* Devfolio Apply Button */}
+              <motion.div
+                  variants={item}
+                  className="flex justify-center items-center"
+              >
+                <div
+                    className="apply-button transform hover:scale-105 transition-transform duration-300 drop-shadow-[0_0_20px_rgba(34,211,238,0.4)]"
+                    data-hackathon-slug="hack-1158"
+                    data-button-theme="dark-inverted"
+                    style={{
+                      height: "44px",
+                      width: "312px",
+                    }}
+                >
+                  Apply with Devfolio
+                </div>
+              </motion.div>
+            </motion.div>
           </div>
-        </motion.div>
 
-      </motion.div>
+          {/* Registration Countdown Timer */}
+          <div className="w-full px-4 pt-6">
+            <motion.div
+                variants={container}
+                initial="hidden"
+                animate="show"
+                className="max-w-xs sm:max-w-md md:max-w-2xl mx-auto"
+            >
+              <motion.div
+                  variants={item}
+                  className="
+                mb-3
+                text-center
+                text-xs
+                sm:text-sm
+                md:text-base
+                text-gray-300
+                font-mono
+                tracking-widest
+                uppercase
+                flex
+                items-center
+                justify-center
+                gap-2
+              "
+              >
+                <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#ff2d8d]" />
+                <span>Registration Closes in</span>
+                <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#ff2d8d]" />
+              </motion.div>
 
-    </div>
+              <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-4">
+                {Object.entries(timeLeft).map(([key, value], index) => {
+                  const isPink = key === "days" || key === "seconds"
 
-    {/* Countdown */}
-    <div className="w-full px-4 pb-12 sm:pb-16">
-      {/* countdown here */}
-    </div>
+                  return (
+                      <motion.div
+                          key={key}
+                          variants={item}
+                          className="
+                      bg-[#080b24]/85
+                      backdrop-blur-md
+                      p-2.5
+                      sm:p-3.5
+                      md:p-4
+                      border
+                      border-[#ff2d8d]/30
+                      hover:border-[#22d3ee]/60
+                      shadow-[0_4px_20px_rgba(0,0,0,0.6),0_0_10px_rgba(255,45,141,0.15)]
+                      hover:shadow-[0_4px_25px_rgba(34,211,238,0.25)]
+                      flex
+                      flex-col
+                      items-center
+                      justify-center
+                      transition-all
+                      duration-300
+                      rounded-sm
+                    "
+                          initial={{
+                            opacity: 0,
+                            y: 20,
+                          }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                          }}
+                          transition={{
+                            delay: 0.08 * index,
+                            duration: 0.5,
+                          }}
+                      >
+                        <div
+                            className={`
+                        text-2xl
+                        sm:text-3xl
+                        md:text-4xl
+                        lg:text-5xl
+                        font-bold
+                        font-mono
+                        mb-0.5
+                        ${isPink ? "text-[#ff2d8d] drop-shadow-[0_0_12px_rgba(255,45,141,0.6)]" : "text-[#22d3ee] drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]"}
+                      `}
+                        >
+                          {value}
+                        </div>
 
-  </div>
-
-</section>
+                        <div
+                            className="
+                        text-[10px]
+                        sm:text-xs
+                        md:text-sm
+                        text-gray-300
+                        uppercase
+                        tracking-widest
+                        font-mono
+                      "
+                        >
+                          {key}
+                        </div>
+                      </motion.div>
+                  )
+                })}
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
   )
 }
