@@ -74,6 +74,9 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-inter)"],
         heading: ["var(--font-poppins)"],
+        display: ["var(--font-display)", "var(--font-pixel)", "monospace"],
+        pixel: ["var(--font-pixel)", "var(--font-display)", "monospace"],
+        mono: ["var(--font-mono)", "monospace"],
       },
     },
   },

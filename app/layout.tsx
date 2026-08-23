@@ -1,7 +1,7 @@
 import type React from "react"
 import "./globals.css"
 import type { Metadata } from "next"
-import { Inter, Poppins, JetBrains_Mono, Chakra_Petch } from "next/font/google"
+import { Inter, Poppins, JetBrains_Mono, Chakra_Petch, Silkscreen } from "next/font/google"
 
 import HackBackground from "@/components/hack-background"
 
@@ -31,6 +31,13 @@ const chakraPetch = Chakra_Petch({
   display: "swap",
 })
 
+const silkscreen = Silkscreen({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  variable: "--font-pixel",
+  display: "swap",
+})
+
 export const metadata: Metadata = {
   title: "HACK 6.0 - The Ultimate Hackathon Experience",
   description:
@@ -45,7 +52,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${poppins.variable} ${jetbrainsMono.variable} ${chakraPetch.variable}`}
+      className={`${inter.variable} ${poppins.variable} ${jetbrainsMono.variable} ${chakraPetch.variable} ${silkscreen.variable}`}
     >
       <body>
         <HackBackground />
@@ -54,4 +61,3 @@ export default function RootLayout({
     </html>
   )
 }
-
