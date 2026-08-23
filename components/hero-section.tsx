@@ -128,16 +128,22 @@ export default function HeroSection() {
   }
 
   return (
-      <section id="home" className="relative min-h-screen select-none overflow-hidden bg-[#080b24]">
-        {/* 3D Animated 1980s Miami City Night Scene */}
-        <Hero3DCity />
+      <section id="home" className="relative min-h-screen select-none overflow-hidden bg-transparent">
+        {/* 3D Animated 1980s Miami City Night Scene with Seamless Alpha Dissolve Mask */}
+        <div className="absolute inset-0 z-0 overflow-hidden [mask-image:linear-gradient(to_bottom,black_65%,rgba(0,0,0,0.6)_85%,transparent_100%)]">
+          <Hero3DCity />
+        </div>
 
         {/* Ambient Dark Gradient Vignette for High Text Readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#080b24] via-transparent to-[#080b24]/60 pointer-events-none z-[1]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(8,11,36,0.65)_100%)] pointer-events-none z-[1]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050718]/80 via-transparent to-[#050718]/60 pointer-events-none z-[1]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(5,7,24,0.6)_100%)] pointer-events-none z-[1]" />
+
+        {/* Seamless Soft Atmospheric Glow & Fog Spilling downward */}
+        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-transparent via-[#050718]/50 to-[#050718] pointer-events-none z-[2]" />
+        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[80vw] h-32 bg-[radial-gradient(ellipse_at_center,rgba(255,45,141,0.15),transparent_70%)] blur-2xl pointer-events-none z-[2]" />
 
         {/* Hero Interactive UI Layer */}
-        <div className="relative z-10 min-h-screen flex flex-col justify-between pt-24 pb-8 sm:pb-12">
+        <div className="relative z-10 min-h-screen flex flex-col justify-between pt-24 pb-12 sm:pb-16">
           {/* Main Hero Header / Title & CTA */}
           <div className="flex-1 flex items-center justify-center">
             <motion.div
@@ -285,23 +291,23 @@ export default function HeroSection() {
                           key={key}
                           variants={item}
                           className="
-                      bg-[#080b24]/85
+                      bg-[#080a1c]/80
                       backdrop-blur-md
                       p-2.5
                       sm:p-3.5
                       md:p-4
-                      border
-                      border-[#ff2d8d]/30
+                      border-2
+                      border-[#1e1938]
                       hover:border-[#22d3ee]/60
-                      shadow-[0_4px_20px_rgba(0,0,0,0.6),0_0_10px_rgba(255,45,141,0.15)]
-                      hover:shadow-[0_4px_25px_rgba(34,211,238,0.25)]
+                      shadow-[4px_4px_0_0_#ff2d8d,0_4px_20px_rgba(0,0,0,0.6)]
+                      hover:shadow-[4px_4px_0_0_#22d3ee,0_4px_25px_rgba(34,211,238,0.25)]
                       flex
                       flex-col
                       items-center
                       justify-center
                       transition-all
                       duration-300
-                      rounded-sm
+                      rounded-none
                     "
                           initial={{
                             opacity: 0,

@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import localFont from "next/font/local";
+import { Users } from "lucide-react";
+import CyberWindow from "@/components/cyber-window";
 
 const Hacked_KerX = localFont({
     src: "../public/fonts/Hacked-KerX.ttf",
@@ -61,7 +63,7 @@ const teamData: TeamGroup[] = [
                     "https://res.cloudinary.com/dnbf0uwku/image/upload/v1741529798/-ktgck2_dhyxpv.jpg",
             },
             {
-                name: "Tanamy Sharma",
+                name: "Tanmay Sharma",
                 role: "Marketing Head & External Affairs",
                 image:
                     "https://res.cloudinary.com/dnif0edly/image/upload/v1728535568/IMG-20240307-WA0033_mfojpp.jpg",
@@ -135,312 +137,119 @@ const teamData: TeamGroup[] = [
     },
 ];
 
-/* CRT Screen Turn-on & Turn-off Keyframe Variants */
-const crtBootVariants = {
-    hidden: {
-        scaleY: 0.005,
-        scaleX: 0,
-        opacity: 0,
-        filter: "brightness(4) blur(4px)",
-    },
-    visible: (customIndex: number) => ({
-        scaleY: [0.005, 0.005, 1, 1],
-        scaleX: [0, 1, 1, 1],
-        opacity: [0, 1, 1, 1],
-        filter: [
-            "brightness(4) blur(4px)",
-            "brightness(3) blur(2px)",
-            "brightness(1.5) blur(0.5px)",
-            "brightness(1) blur(0px)",
-        ],
-        transition: {
-            duration: 0.55,
-            delay: customIndex * 0.08,
-            times: [0, 0.25, 0.7, 1],
-            ease: [0.22, 1, 0.36, 1],
-        },
-    }),
-};
-
-const TeamCard = ({
-                      member,
-                      index,
-                  }: {
+const TeamMemberWindow = ({
+                              member,
+                              index,
+                          }: {
     member: TeamMember;
     index: number;
 }) => {
-    const [glitching, setGlitching] = useState(false);
-
-    const handleMouseEnter = () => {
-        setGlitching(true);
-        setTimeout(() => {
-            setGlitching(false);
-        }, 500);
-    };
+    const isPink = index % 2 === 0;
+    const accentColor = isPink ? "#ff2d8d" : "#22d3ee";
+    const exeName = `MEMBER_${String(index + 1).padStart(2, "0")}.EXE`;
 
     return (
         <motion.div
-            custom={index}
-            variants={crtBootVariants}
-            initial="hidden"
-            whileInView="visible"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
-            whileHover={{ y: -7 }}
-            onMouseEnter={handleMouseEnter}
-            className="group relative z-0 origin-center"
+            transition={{ duration: 0.5, delay: index * 0.05 }}
+            className="h-full"
         >
-            {/* Cyan offset window */}
-            <div className="pointer-events-none absolute -right-2 -bottom-2 left-2 top-2 border-2 border-[#00ffff]" />
-
-            {/* Pink offset window */}
-            <div className="pointer-events-none absolute -top-2 right-2 -bottom-1 left-[-5px] border-2 border-[#ff4fd8]" />
-
-            {/* Main retro window */}
-            <div
-                className="relative overflow-hidden border-2 border-[#292929] bg-[#f2f2f2]"
-                style={{
-                    boxShadow: "5px 5px 0 #8a2be2, -3px -3px 0 #ff4fd8",
-                }}
+            <CyberWindow
+                title={exeName}
+                dropShadowColor={accentColor}
+                enableTilt={true}
+                className="h-full"
             >
-                {/* Classic title bar */}
-                <div className="flex h-10 items-center justify-between border-b-2 border-[#292929] bg-[#e7e7e7] px-2">
-                    <div className="flex items-center gap-2">
-                        <div className="relative h-5 w-5 border border-[#555] bg-[#ff9edc]">
-                            <div className="absolute left-[3px] top-[3px] h-2 w-3 bg-[#8a2be2]" />
-                        </div>
+                <div className="flex flex-col justify-between h-full">
+                    {/* Photo Area */}
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#080a1c] border border-white/10 mb-3">
+                        <img
+                            src={member.image}
+                            alt={member.name}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
 
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#222]">
-                            MEMBER_{String(index + 1).padStart(2, "0")}.EXE
-                        </span>
+                        {/* Dark gradient overlay at the bottom */}
+                        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#080a1c] to-transparent pointer-events-none" />
                     </div>
 
-                    <div className="flex items-center gap-1">
-                        <div className="flex h-5 w-5 items-center justify-center border border-[#555] bg-[#f8f8f8] text-[10px] text-black">
-                            _
-                        </div>
-
-                        <div className="flex h-5 w-5 items-center justify-center border border-[#555] bg-[#f8f8f8] text-[9px] text-black">
-                            □
-                        </div>
-
-                        <div className="flex h-5 w-5 items-center justify-center border border-[#555] bg-[#ff7bcf] text-[10px] font-bold text-black">
-                            ×
-                        </div>
-                    </div>
-                </div>
-
-                {/* Photo Area */}
-                <div className="relative aspect-[4/5] overflow-hidden bg-[#d8d8d8]">
-                    <img
-                        src={member.image}
-                        alt={member.name}
-                        className={`relative z-10 h-full w-full object-cover transition-all duration-300 ${
-                            glitching
-                                ? "scale-[1.025] brightness-110 saturate-150"
-                                : "brightness-[0.96] saturate-[0.95]"
-                        }`}
-                    />
-
-                    {/* Cyan glitch ghost */}
-                    <motion.img
-                        src={member.image}
-                        alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 z-20 h-full w-full object-cover mix-blend-screen"
-                        style={{
-                            filter: "sepia(1) saturate(8) hue-rotate(135deg)",
-                        }}
-                        initial={{ opacity: 0 }}
-                        animate={
-                            glitching
-                                ? {
-                                    opacity: [0, 0.65, 0, 0.4, 0],
-                                    x: [0, -5, 4, -2, 0],
-                                    clipPath: [
-                                        "inset(0 0 100% 0)",
-                                        "inset(12% 0 62% 0)",
-                                        "inset(48% 0 35% 0)",
-                                        "inset(73% 0 10% 0)",
-                                        "inset(0 0 100% 0)",
-                                    ],
-                                }
-                                : { opacity: 0 }
-                        }
-                        transition={{
-                            duration: 0.5,
-                            ease: "linear",
-                        }}
-                    />
-
-                    {/* Pink glitch ghost */}
-                    <motion.img
-                        src={member.image}
-                        alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 z-20 h-full w-full object-cover mix-blend-screen"
-                        style={{
-                            filter: "sepia(1) saturate(8) hue-rotate(275deg)",
-                        }}
-                        initial={{ opacity: 0 }}
-                        animate={
-                            glitching
-                                ? {
-                                    opacity: [0, 0.5, 0, 0.35, 0],
-                                    x: [0, 5, -4, 3, 0],
-                                    clipPath: [
-                                        "inset(100% 0 0 0)",
-                                        "inset(55% 0 18% 0)",
-                                        "inset(20% 0 57% 0)",
-                                        "inset(65% 0 25% 0)",
-                                        "inset(100% 0 0 0)",
-                                    ],
-                                }
-                                : { opacity: 0 }
-                        }
-                        transition={{
-                            duration: 0.5,
-                            ease: "linear",
-                        }}
-                    />
-
-                    {/* Glitch horizontal lines */}
-                    {glitching && (
-                        <>
-                            <motion.div
-                                className="pointer-events-none absolute left-0 right-0 z-20 h-[3px] bg-[#00ffff]"
-                                initial={{ top: "18%", opacity: 0 }}
-                                animate={{
-                                    top: ["18%", "42%", "72%", "31%"],
-                                    opacity: [0, 0.8, 0.5, 0],
-                                }}
-                                transition={{
-                                    duration: 0.45,
-                                    ease: "linear",
-                                }}
+                    {/* Information Details */}
+                    <div>
+                        <div className="flex items-center gap-2 mb-1">
+                            <span
+                                style={{ backgroundColor: accentColor }}
+                                className="w-2 h-2 shrink-0 shadow-[0_0_8px_currentColor]"
                             />
-
-                            <motion.div
-                                className="pointer-events-none absolute left-0 right-0 z-20 h-[2px] bg-[#ff1493]"
-                                initial={{ top: "70%", opacity: 0 }}
-                                animate={{
-                                    top: ["70%", "25%", "58%", "84%"],
-                                    opacity: [0, 0.7, 0.4, 0],
-                                }}
-                                transition={{
-                                    duration: 0.4,
-                                    ease: "linear",
-                                }}
-                            />
-                        </>
-                    )}
-
-                    {/* CRT Scanlines */}
-                    <div
-                        className="pointer-events-none absolute inset-0 z-20 opacity-[0.12]"
-                        style={{
-                            backgroundImage:
-                                "repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.4) 3px)",
-                        }}
-                    />
-
-                    {/* Dither Texture */}
-                    <div
-                        className="pointer-events-none absolute inset-0 z-20 opacity-[0.08]"
-                        style={{
-                            backgroundImage:
-                                "radial-gradient(circle, rgba(0,0,0,0.9) 0.6px, transparent 0.7px)",
-                            backgroundSize: "4px 4px",
-                        }}
-                    />
-
-                    {/* Vaporwave Tint Wash */}
-                    <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-br from-[#00ffff]/10 via-transparent to-[#ff4fd8]/20 mix-blend-screen" />
-
-                    {/* Information Panel */}
-                    <div className="absolute bottom-0 left-0 right-0 z-30 border-t-2 border-[#292929] bg-[#eeeeee]/95 px-4 py-3">
-                        <div className="flex items-center gap-2">
-                            <span className="h-3 w-3 border border-[#333] bg-[#ff4fd8]" />
-
-                            <h4 className="font-mono text-lg font-bold text-[#222] md:text-xl">
+                            <h4 className="font-mono text-base font-bold text-white tracking-wide truncate">
                                 {member.name}
                             </h4>
                         </div>
 
-                        <p className="mt-1 font-mono text-xs uppercase tracking-[0.1em] text-[#8a2be2] md:text-sm">
+                        <p
+                            style={{ color: accentColor }}
+                            className="font-mono text-xs font-semibold uppercase tracking-wider"
+                        >
                             {member.role}
                         </p>
                     </div>
                 </div>
-            </div>
+            </CyberWindow>
         </motion.div>
     );
 };
 
 export default function TeamSection() {
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="relative overflow-hidden py-24"
+        <section
+            id="team-section"
+            className="relative overflow-hidden py-24 text-white font-mono select-none bg-transparent"
         >
-            <div
-                id="team-section"
-                className="container relative mx-auto px-6"
-            >
+            <div className="container relative mx-auto px-6 max-w-6xl">
                 {/* Header */}
-                <motion.div className="mb-16 text-center">
-                    <div className="mx-auto mb-6 inline-flex items-center gap-2 border-2 border-[#333] bg-[#eeeeee] px-5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#333] shadow-[5px_5px_0_#ff1493]">
-                        <span className="h-3 w-3 border border-[#333] bg-[#8a2be2]" />
-                        SYSTEM_DIRECTORY://TEAM
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="mb-16 text-center flex flex-col items-center"
+                >
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#211044]/80 border border-[#7C3AED]/40 text-[#22d3ee] text-xs font-mono uppercase tracking-widest backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(124,58,237,0.25)]">
+                        <Users className="w-3.5 h-3.5 text-[#ff2d8d]" />
+                        <span>District 07 // Organizing Core</span>
                     </div>
 
                     <h2
-                        className={`mb-4 text-3xl text-[#ffffff] drop-shadow-[3px_3px_0_#8a2be2] md:text-5xl ${Hacked_KerX.className}`}
+                        className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
                     >
-                        Lead{" "}
-                        <span className="text-[#ff4fd8]">
-                            Organizers
-                        </span>
+                        Lead <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">Organizers</span>
                     </h2>
 
-                    <p className="mx-auto max-w-2xl font-mono text-sm text-[#ffffff] md:text-base">
-                        Meet the passionate individuals who made HACK 6.0
-                        possible
+                    <div className="mx-auto mt-4 h-1 w-32 bg-gradient-to-r from-[#ff2d8d] via-[#7C3AED] to-[#22d3ee] shadow-[0_0_12px_#ff2d8d]" />
+
+                    <p className="mx-auto max-w-2xl font-mono text-xs sm:text-sm md:text-base text-gray-300 mt-4">
+                        Meet the passionate individuals who make HACK 6.0 possible.
                     </p>
                 </motion.div>
 
                 {/* Team Groups */}
-                <div className="space-y-20">
-                    {teamData.map((group, groupIndex) => (
+                <div className="space-y-16">
+                    {teamData.map((group) => (
                         <div key={group.title}>
-                            {/* Group Label */}
-                            <div className="mb-8 flex items-center gap-4">
-                                <div className="h-[2px] flex-1 bg-[#4b0082]" />
-
-                                <div className="border-2 border-[#333] bg-[#eeeeee] px-5 py-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#333] shadow-[4px_4px_0_#00ffff]">
-                                    DIRECTORY_
-                                    {String(groupIndex + 1).padStart(2, "0")}
-                                </div>
-
-                                <div className="h-[2px] flex-1 bg-[#4b0082]" />
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                                {group.members.map(
-                                    (member, memberIndex) => (
-                                        <TeamCard
-                                            key={member.name}
-                                            member={member}
-                                            index={memberIndex}
-                                        />
-                                    )
-                                )}
+                            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                {group.members.map((member, memberIndex) => (
+                                    <TeamMemberWindow
+                                        key={member.name}
+                                        member={member}
+                                        index={memberIndex}
+                                    />
+                                ))}
                             </div>
                         </div>
                     ))}
                 </div>
             </div>
-        </motion.div>
+        </section>
     );
 }

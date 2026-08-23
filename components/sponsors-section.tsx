@@ -2,23 +2,16 @@
 
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import {
-    motion,
-    useMotionValue,
-    useSpring,
-    useTransform,
-} from "framer-motion";
+import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import localFont from "next/font/local";
+import { Building2 } from "lucide-react";
+import CyberWindow from "@/components/cyber-window";
 
 const Hacked_KerX = localFont({
     src: "../public/fonts/Hacked-KerX.ttf",
     variable: "--custom-font",
 });
-
-/* ============================================================================
-   TYPES
-   ============================================================================ */
 
 interface Sponsor {
     name: string;
@@ -27,16 +20,16 @@ interface Sponsor {
 
 interface SponsorTier {
     tier: string;
+    exeName: string;
+    accentColor: string;
     sponsors: Sponsor[];
 }
-
-/* ============================================================================
-   SPONSOR DATA
-   ============================================================================ */
 
 const sponsorTiers: SponsorTier[] = [
     {
         tier: "Gold Sponsor",
+        exeName: "GOLD_SPONSOR.EXE",
+        accentColor: "#ff2d8d",
         sponsors: [
             {
                 name: "Devfolio",
@@ -47,6 +40,8 @@ const sponsorTiers: SponsorTier[] = [
     },
     {
         tier: "Silver Sponsors",
+        exeName: "SILVER_SPONSOR.EXE",
+        accentColor: "#22d3ee",
         sponsors: [
             {
                 name: "ETHIndia",
@@ -62,6 +57,8 @@ const sponsorTiers: SponsorTier[] = [
     },
     {
         tier: "Bronze Sponsor",
+        exeName: "BRONZE_SPONSOR.EXE",
+        accentColor: "#7C3AED",
         sponsors: [
             {
                 name: "InterviewBuddy",
@@ -71,7 +68,9 @@ const sponsorTiers: SponsorTier[] = [
         ],
     },
     {
-        tier: "In-Kind Sponsor",
+        tier: "In-Kind Sponsors",
+        exeName: "IN_KIND_SPONSOR.EXE",
+        accentColor: "#ff2d8d",
         sponsors: [
             {
                 name: "Appwrite",
@@ -92,308 +91,73 @@ const sponsorTiers: SponsorTier[] = [
     },
 ];
 
-/* ============================================================================
-   BEVELS
-   ============================================================================ */
-
-const BEVEL_RAISED =
-    "inset -1px -1px 0 rgba(0,0,0,0.35), inset 1px 1px 0 rgba(255,255,255,0.8)";
-
-const BEVEL_INSET =
-    "inset 1px 1px 0 rgba(0,0,0,0.1), inset -1px -1px 0 rgba(255,255,255,0.9)";
-
-/* ============================================================================
-   WINDOW CONTROLS
-   ============================================================================ */
-
-function WindowControls() {
-    return (
-        <div className="flex items-center gap-1">
-            <div
-                style={{ boxShadow: BEVEL_RAISED }}
-                className="flex h-[17px] w-[17px] items-center justify-center bg-[#c9c9d4] text-[9px] font-bold text-[#222]"
-            >
-                _
-            </div>
-
-            <div
-                style={{ boxShadow: BEVEL_RAISED }}
-                className="flex h-[17px] w-[17px] items-center justify-center bg-[#c9c9d4] text-[8px] font-bold text-[#222]"
-            >
-                □
-            </div>
-
-            <div
-                style={{ boxShadow: BEVEL_RAISED }}
-                className="flex h-[17px] w-[17px] items-center justify-center bg-[#ff8ed8] text-[9px] font-bold text-black"
-            >
-                ×
-            </div>
-        </div>
-    );
-}
-
-/* ============================================================================
-   PRIZE-STYLE TILT CARD
-   ============================================================================ */
-
-function TiltCard({
-                      children,
-                      shadow,
-                  }: {
-    children: React.ReactNode;
-    shadow: string;
-}) {
-    const x = useMotionValue(0);
-    const y = useMotionValue(0);
-
-    const springX = useSpring(x, {
-        stiffness: 220,
-        damping: 25,
-        mass: 0.5,
-    });
-
-    const springY = useSpring(y, {
-        stiffness: 220,
-        damping: 25,
-        mass: 0.5,
-    });
-
-    const rotateX = useTransform(
-        springY,
-        [-0.5, 0.5],
-        ["5deg", "-5deg"],
-    );
-
-    const rotateY = useTransform(
-        springX,
-        [-0.5, 0.5],
-        ["-5deg", "5deg"],
-    );
-
-    function handleMouseMove(
-        e: React.MouseEvent<HTMLDivElement>,
-    ) {
-        const rect = e.currentTarget.getBoundingClientRect();
-
-        const mouseX =
-            (e.clientX - rect.left) / rect.width - 0.5;
-
-        const mouseY =
-            (e.clientY - rect.top) / rect.height - 0.5;
-
-        x.set(mouseX);
-        y.set(mouseY);
-    }
-
-    function handleMouseLeave() {
-        x.set(0);
-        y.set(0);
-    }
-
-    return (
-        <div className="w-full perspective-[1000px]">
-            <motion.div
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
-                style={{
-                    rotateX,
-                    rotateY,
-                    transformPerspective: 1000,
-                    transformStyle: "preserve-3d",
-                    boxShadow: `7px 7px 0 ${shadow}`,
-                }}
-                className="relative w-full overflow-hidden border-2 border-[#292929] bg-[#e8e8ed] will-change-transform"
-            >
-                {children}
-            </motion.div>
-        </div>
-    );
-}
-
-/* ============================================================================
-   WINDOW TITLE BAR
-   ============================================================================ */
-
-function WindowTitleBar({
-                            title,
-                            accent,
-                        }: {
+function TierHeader({
+                        title,
+                        accentColor = "#ff2d8d",
+                    }: {
     title: string;
-    accent: string;
+    accentColor?: string;
 }) {
     return (
-        <div
-            className="flex h-9 items-center justify-between border-b-2 border-[#292929] px-2.5"
-            style={{
-                background: `linear-gradient(
-          90deg,
-          ${accent} 0%,
-          ${accent} 28%,
-          #ffc5ee 65%,
-          #eeeeee 100%
-        )`,
-            }}
-        >
-            <div className="flex items-center gap-2">
-                <div
-                    style={{
-                        boxShadow: BEVEL_RAISED,
-                    }}
-                    className="flex h-5 w-5 items-center justify-center bg-[#eeeeee]"
-                >
-                    <div
-                        className="h-2.5 w-3.5"
-                        style={{
-                            backgroundColor: accent,
-                        }}
-                    />
-                </div>
-
-                <span className="font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#222]">
-            {title}
-          </span>
-            </div>
-
-            <WindowControls />
+        <div className="mb-6 flex items-center gap-4">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
+            <span
+                style={{
+                    borderColor: `${accentColor}40`,
+                    color: accentColor,
+                    boxShadow: `0 0 12px ${accentColor}25`,
+                }}
+                className="px-4 py-1.5 rounded-none bg-[#080B24]/90 border font-mono text-xs font-bold uppercase tracking-widest shadow-[2px_2px_0_rgba(0,0,0,0.5)]"
+            >
+                {title}
+            </span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
         </div>
     );
 }
-
-/* ============================================================================
-   SPONSOR LOGO
-   ============================================================================ */
-
-function SponsorLogo({
-                         sponsor,
-                         large = false,
-                     }: {
-    sponsor: Sponsor;
-    large?: boolean;
-}) {
-    return (
-        <div
-            style={{
-                boxShadow: BEVEL_INSET,
-            }}
-            className={`relative flex items-center justify-center overflow-hidden border-2 border-[#292929] bg-[#121216] p-4 ${
-                large ? "h-36 md:h-44" : "h-28 md:h-32"
-            }`}
-        >
-            <div className="relative z-10 flex h-full w-full items-center justify-center">
-                <Image
-                    src={sponsor.logo || "/placeholder.svg"}
-                    alt={sponsor.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 400px"
-                    className="object-contain p-2"
-                />
-            </div>
-        </div>
-    );
-}
-
-/* ============================================================================
-   SPONSOR CARD
-   ============================================================================ */
 
 function SponsorCard({
                          sponsor,
-                         index,
-                         tier,
                          large = false,
+                         accentColor = "#ff2d8d",
+                         exeName = "SPONSOR.EXE",
                      }: {
     sponsor: Sponsor;
-    index: number;
-    tier: "gold" | "silver" | "bronze" | "inkind";
     large?: boolean;
-}) {
-    const accents = {
-        gold: "#ff1493",
-        silver: index % 2 === 0 ? "#00ffff" : "#ff1493",
-        bronze: "#8a2be2",
-        inkind: ["#8a2be2", "#ff1493", "#00ffff"],
-    };
-
-    const accent =
-        tier === "inkind"
-            ? accents.inkind[index % 3]
-            : accents[tier];
-
-    const filename =
-        tier === "gold"
-            ? "GOLD_SPONSOR.EXE"
-            : tier === "silver"
-                ? `SILVER_${String(index + 1).padStart(2, "0")}.EXE`
-                : tier === "bronze"
-                    ? "BRONZE_SPONSOR.EXE"
-                    : `IN_KIND_${String(index + 1).padStart(2, "0")}.EXE`;
-
-    return (
-        <TiltCard shadow={accent}>
-            <WindowTitleBar
-                title={filename}
-                accent={accent}
-            />
-
-            <div className="p-3 md:p-4">
-                <SponsorLogo
-                    sponsor={sponsor}
-                    large={large}
-                />
-
-                <div className="mt-3 flex items-center justify-center">
-            <span className="truncate font-mono text-[10px] font-bold uppercase tracking-wider text-[#292929]">
-              {sponsor.name}
-            </span>
-                </div>
-            </div>
-        </TiltCard>
-    );
-}
-
-/* ============================================================================
-   TIER LABEL
-   ============================================================================ */
-
-function TierLabel({
-                       children,
-                       accent,
-                   }: {
-    children: React.ReactNode;
-    accent: string;
+    accentColor?: string;
+    exeName?: string;
 }) {
     return (
-        <div className="mb-5 flex items-center gap-3">
-            <div
-                className="h-[2px] flex-1"
-                style={{
-                    backgroundColor: accent,
-                }}
-            />
-
-            <div
-                style={{
-                    boxShadow: `3px 3px 0 ${accent}`,
-                }}
-                className="border-2 border-[#555] bg-[#eeeeee] px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-[#444]"
+        <div className="h-full">
+            <CyberWindow
+                title={exeName}
+                dropShadowColor={accentColor}
+                enableTilt={true}
+                className="h-full"
             >
-                {children}
-            </div>
+                <div className="flex flex-col items-center justify-center py-2 h-full">
+                    <div
+                        className={`relative w-full flex items-center justify-center ${
+                            large ? "h-24 sm:h-32" : "h-16 sm:h-20"
+                        }`}
+                    >
+                        <Image
+                            src={sponsor.logo || "/placeholder.svg"}
+                            alt={sponsor.name}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 400px"
+                            className="object-contain p-2 filter brightness-95 group-hover:brightness-110 transition-all duration-300"
+                        />
+                    </div>
 
-            <div
-                className="h-[2px] flex-1"
-                style={{
-                    backgroundColor: accent,
-                }}
-            />
+                    <span className="mt-2 font-mono text-xs font-bold uppercase tracking-wider text-gray-300 group-hover:text-white transition-colors">
+                        {sponsor.name}
+                    </span>
+                </div>
+            </CyberWindow>
         </div>
     );
 }
-
-/* ============================================================================
-   MAIN SPONSOR SECTION
-   ============================================================================ */
 
 export default function SponsorsSection() {
     const [ref, inView] = useInView({
@@ -402,10 +166,7 @@ export default function SponsorsSection() {
     });
 
     const container = {
-        hidden: {
-            opacity: 0,
-        },
-
+        hidden: { opacity: 0 },
         visible: {
             opacity: 1,
             transition: {
@@ -416,18 +177,11 @@ export default function SponsorsSection() {
     };
 
     const item = {
-        hidden: {
-            y: 25,
-            opacity: 0,
-        },
-
+        hidden: { y: 20, opacity: 0 },
         visible: {
             y: 0,
             opacity: 1,
-            transition: {
-                duration: 0.65,
-                ease: "easeOut",
-            },
+            transition: { duration: 0.6, ease: "easeOut" },
         },
     };
 
@@ -439,7 +193,7 @@ export default function SponsorsSection() {
     return (
         <section
             id="sponsors"
-            className="relative overflow-hidden py-16 md:py-20"
+            className="relative overflow-hidden py-24 text-white font-mono select-none bg-transparent"
         >
             <motion.div
                 ref={ref}
@@ -448,171 +202,110 @@ export default function SponsorsSection() {
                 initial="hidden"
                 animate={inView ? "visible" : "hidden"}
             >
-                {/* HEADER */}
-                <motion.div
-                    variants={item}
-                    className="relative mb-12 text-center"
-                >
-                    <div
-                        style={{
-                            boxShadow: "3px 3px 0 #00ffff",
-                        }}
-                        className="mb-4 inline-block border-2 border-[#555] bg-[#eeeeee] px-3 py-1.5 font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-[#444]"
-                    >
-                        SPONSOR DIRECTORY
+                {/* Header */}
+                <motion.div variants={item} className="relative mb-16 text-center flex flex-col items-center">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#211044]/80 border border-[#7C3AED]/40 text-[#22d3ee] text-xs font-mono uppercase tracking-widest backdrop-blur-md mb-4 shadow-[0_0_15px_rgba(124,58,237,0.25)]">
+                        <Building2 className="w-3.5 h-3.5 text-[#ff2d8d]" />
+                        <span>District 05 // Partner Network</span>
                     </div>
 
                     <h2
-                        className={`text-4xl text-white drop-shadow-[3px_3px_0_#8a2be2] md:text-6xl ${Hacked_KerX.className}`}
+                        className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
                     >
-                        Our <span className="text-[#ff1493]">Sponsors</span>
+                        Our <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">Sponsors</span>
                     </h2>
 
-                    <div className="mx-auto mt-5 h-[3px] w-24 bg-gradient-to-r from-[#00ffff] via-[#8a2be2] to-[#ff1493]" />
+                    <div className="mx-auto mt-4 h-1 w-32 bg-gradient-to-r from-[#ff2d8d] via-[#7C3AED] to-[#22d3ee] shadow-[0_0_12px_#ff2d8d]" />
 
-                    <p className="mx-auto mt-5 max-w-xl font-mono text-[10px] leading-relaxed text-white/75 md:text-xs">
-                        HACK 6.0 is made possible by the generous support of our sponsors.
+                    <p className="mx-auto mt-4 max-w-xl font-mono text-xs sm:text-sm md:text-base text-gray-300">
+                        HACK 6.0 is made possible by the generous support of our industry partners.
                     </p>
                 </motion.div>
 
-                {/* GOLD */}
-                <motion.div
-                    variants={item}
-                    className="mb-12"
-                >
-                    <TierLabel accent="#ff1493">
-                        {gold.tier}
-                    </TierLabel>
-
-                    <div className="mx-auto max-w-3xl">
+                {/* Gold Tier */}
+                <motion.div variants={item} className="mb-14">
+                    <TierHeader title={gold.tier} accentColor="#ff2d8d" />
+                    <div className="mx-auto max-w-xl">
                         <SponsorCard
                             sponsor={gold.sponsors[0]}
-                            index={0}
-                            tier="gold"
                             large
+                            accentColor="#ff2d8d"
+                            exeName="DEVFOLIO_GOLD.EXE"
                         />
                     </div>
                 </motion.div>
 
-                {/* SILVER */}
-                <motion.div
-                    variants={item}
-                    className="mb-12"
-                >
-                    <TierLabel accent="#00ffff">
-                        {silver.tier}
-                    </TierLabel>
-
-                    <div className="mx-auto grid max-w-4xl gap-7 md:grid-cols-2">
-                        {silver.sponsors.map((sponsor, index) => (
+                {/* Silver Tier */}
+                <motion.div variants={item} className="mb-14">
+                    <TierHeader title={silver.tier} accentColor="#22d3ee" />
+                    <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
+                        {silver.sponsors.map((sponsor, idx) => (
                             <SponsorCard
                                 key={sponsor.name}
                                 sponsor={sponsor}
-                                index={index}
-                                tier="silver"
+                                accentColor="#22d3ee"
+                                exeName={`SILVER_0${idx + 1}.EXE`}
                             />
                         ))}
                     </div>
                 </motion.div>
 
-                {/* BRONZE + IN-KIND */}
-                <motion.div
-                    variants={item}
-                    className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-[0.85fr_1.5fr]"
-                >
+                {/* Bronze & In-Kind Tiers */}
+                <motion.div variants={item} className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-2">
                     <div>
-                        <TierLabel accent="#8a2be2">
-                            {bronze.tier}
-                        </TierLabel>
-
+                        <TierHeader title={bronze.tier} accentColor="#7C3AED" />
                         <SponsorCard
                             sponsor={bronze.sponsors[0]}
-                            index={0}
-                            tier="bronze"
+                            accentColor="#7C3AED"
+                            exeName="BRONZE_TIER.EXE"
                         />
                     </div>
 
                     <div>
-                        <TierLabel accent="#ff1493">
-                            {inKind.tier}
-                        </TierLabel>
-
-                        <div className="grid gap-5 sm:grid-cols-3">
-                            {inKind.sponsors.map((sponsor, index) => (
+                        <TierHeader title={inKind.tier} accentColor="#ff2d8d" />
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            {inKind.sponsors.map((sponsor, idx) => (
                                 <SponsorCard
                                     key={sponsor.name}
                                     sponsor={sponsor}
-                                    index={index}
-                                    tier="inkind"
+                                    accentColor="#ff2d8d"
+                                    exeName={`IN_KIND_0${idx + 1}.EXE`}
                                 />
                             ))}
                         </div>
                     </div>
                 </motion.div>
 
-                {/* CTA */}
-                <motion.div
-                    variants={item}
-                    className="mx-auto mt-16 max-w-2xl"
-                >
-                    <TiltCard shadow="#ff1493">
-                        <WindowTitleBar
-                            title="BECOME_A_SPONSOR.EXE"
-                            accent="#00ffff"
-                        />
-
-                        <div className="bg-[#eeeeee] px-5 py-7 text-center md:px-8">
-                            <div
-                                style={{
-                                    boxShadow: "3px 3px 0 #8a2be2",
-                                }}
-                                className="mx-auto mb-5 flex h-12 w-12 items-center justify-center border-2 border-[#333] bg-[#ff9edc]"
-                            >
-                                <div className="h-6 w-6 border-2 border-[#8a2be2] bg-[#00ffff]" />
-                            </div>
-
-                            <h3 className="mb-2 font-mono text-lg font-bold uppercase text-[#222] md:text-xl">
+                {/* Become a Sponsor CTA Window */}
+                <motion.div variants={item} className="mx-auto mt-16 max-w-2xl">
+                    <CyberWindow
+                        title="BECOME_A_SPONSOR.EXE"
+                        dropShadowColor="#ff2d8d"
+                        enableTilt={false}
+                    >
+                        <div className="p-4 text-center">
+                            <h3 className="mb-2 font-mono text-xl sm:text-2xl font-bold uppercase text-white tracking-wider">
                                 Interested in Sponsoring?
                             </h3>
 
-                            <p className="mx-auto mb-6 max-w-lg font-mono text-[10px] leading-relaxed text-[#555] md:text-xs">
-                                Join our growing list of sponsors and connect with top talent and innovative projects.
+                            <p className="mx-auto mb-6 max-w-md font-mono text-xs sm:text-sm leading-relaxed text-gray-300">
+                                Join our prestigious network of sponsors and connect with 1,000+ top engineering talent and innovative projects.
                             </p>
 
                             <Button
-                                className="border-2 border-[#333] bg-[#ff4fd8] px-6 font-mono text-[10px] font-bold uppercase text-[#211522] shadow-[4px_4px_0_#8a2be2] transition-all duration-200 hover:-translate-x-1 hover:-translate-y-1 hover:bg-[#00ffff] hover:shadow-[6px_6px_0_#ff1493]"
+                                className="bg-[#ff2d8d] hover:bg-[#ff2d8d]/90 text-white font-mono font-bold uppercase tracking-wider text-xs sm:text-sm px-7 py-3 rounded-none shadow-[3px_3px_0_#22d3ee] border-2 border-[#1e1938] transition-all cursor-pointer"
                                 onClick={() => {
-                                    const contactSection =
-                                        document.getElementById("contact");
-
+                                    const contactSection = document.getElementById("contact");
                                     if (contactSection) {
-                                        contactSection.scrollIntoView({
-                                            behavior: "smooth",
-                                        });
+                                        contactSection.scrollIntoView({ behavior: "smooth" });
                                     }
                                 }}
                             >
-                                Become a Sponsor
+                                [ INITIATE SPONSORSHIP TRANSMISSION ]
                             </Button>
                         </div>
-                    </TiltCard>
+                    </CyberWindow>
                 </motion.div>
-
-                {/* BOTTOM TRANSITION */}
-                <div className="relative mt-20 h-16">
-                    <div className="absolute left-0 right-0 top-1/2 h-[2px] bg-[#8a2be2]" />
-                    <div className="absolute left-0 right-0 top-[calc(50%-6px)] h-[2px] bg-[#00ffff]/70" />
-                    <div className="absolute left-0 right-0 top-[calc(50%+6px)] h-[2px] bg-[#ff1493]/70" />
-
-                    <div
-                        style={{
-                            boxShadow: "4px 4px 0 #8a2be2",
-                        }}
-                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-2 border-[#333] bg-[#eeeeee] px-4 py-2 font-mono text-[8px] font-bold uppercase tracking-[0.15em] text-[#333]"
-                    >
-                        SPONSOR_DIRECTORY://END
-                    </div>
-                </div>
             </motion.div>
         </section>
     );

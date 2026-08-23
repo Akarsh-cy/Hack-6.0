@@ -2,43 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-
 /* ========================================================================
-   THEME
+   THEME - 1980s NEON RETRO-FUTURISTIC MIAMI PALETTE
    ======================================================================== */
 
 :root {
-  --background: 260 10% 10%;
-  --foreground: 0 0% 98%;
+  --background: 232 63% 6%;      /* #080B24 */
+  --foreground: 210 40% 98%;     /* #F8FAFC */
 
-  --card: 260 10% 10%;
-  --card-foreground: 0 0% 98%;
+  --card: 232 58% 9%;            /* #0D1230 */
+  --card-foreground: 210 40% 98%;
 
-  --popover: 260 10% 10%;
-  --popover-foreground: 0 0% 98%;
+  --popover: 232 58% 9%;
+  --popover-foreground: 210 40% 98%;
 
-  --primary: 354 77% 56%;
-  --primary-foreground: 0 0% 98%;
+  --primary: 331 100% 59%;       /* #FF2D8D - Neon Pink */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 355 82% 41%;
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 187 88% 54%;      /* #22D3EE - Neon Cyan */
+  --secondary-foreground: 232 63% 6%;
 
-  --muted: 0 100% 24%;
-  --muted-foreground: 0 0% 70%;
+  --muted: 263 70% 58%;          /* #7C3AED - Neon Purple */
+  --muted-foreground: 215 20% 75%;
 
-  --accent: 355 82% 41%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 331 100% 59%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 354 77% 56%;
-  --input: 354 77% 56%;
-  --ring: 354 77% 56%;
+  --border: 263 50% 30%;
+  --input: 232 40% 18%;
+  --ring: 331 100% 59%;
 
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 }
-
 
 /* ========================================================================
    BASE
@@ -46,13 +44,14 @@
 
 html {
   scroll-behavior: smooth;
-  background: #100b2e;
+  background: #050718;
 }
 
 body {
-  background: transparent;
-  color: white;
+  background: #050718;
+  color: #F8FAFC;
   font-family: var(--font-inter), "Inter", sans-serif;
+  overflow-x: hidden;
 }
 
 code, pre, kbd, samp, .font-mono {
@@ -71,124 +70,66 @@ h6 {
 
 section {
   overflow: hidden;
+  position: relative;
 }
-
 
 /* ========================================================================
    GLOBAL GLOW UTILITIES
    ======================================================================== */
 
-.shadow-glow {
-  box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+.shadow-glow-pink {
+  box-shadow: 0 0 25px rgba(255, 45, 141, 0.35);
 }
 
-.shadow-glow-sm {
-  box-shadow: 0 0 10px rgba(230, 57, 70, 0.3);
+.shadow-glow-cyan {
+  box-shadow: 0 0 25px rgba(34, 211, 238, 0.35);
 }
 
-.drop-shadow-glow {
-  filter: drop-shadow(0 0 8px rgba(230, 57, 70, 0.7));
+.shadow-glow-purple {
+  box-shadow: 0 0 25px rgba(124, 58, 237, 0.35);
 }
 
-
-/* ========================================================================
-   FLOAT
-   ======================================================================== */
-
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
-
-  100% {
-    transform: translateY(0px);
-  }
+.drop-shadow-glow-pink {
+  filter: drop-shadow(0 0 12px rgba(255, 45, 141, 0.7));
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+.drop-shadow-glow-cyan {
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.7));
 }
 
-
-/* ========================================================================
-   TRANSITIONS
-   ======================================================================== */
-
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
-}
-
-
-/* ========================================================================
-   SCROLL
-   ======================================================================== */
-
-.scroll-smooth {
-  scroll-behavior: smooth;
-}
-
-
-/* ========================================================================
-   BACKDROP
-   ======================================================================== */
-
-.backdrop-blur-md {
+/* Glassmorphism Card Style */
+.neon-glass-card {
+  background: rgba(13, 18, 48, 0.75);
   backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
 }
 
+.neon-glass-card:hover {
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.55), 0 0 20px rgba(34, 211, 238, 0.15);
+}
 
 /* ========================================================================
-   RESPONSIVE
-   ======================================================================== */
-
-@media (max-width: 640px) {
-  .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  section {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-  }
-
-  button,
-  a {
-    cursor: default;
-  }
-
-  .touch-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
-
-
-/* ========================================================================
-   RESPONSIVE SPACING
-   ======================================================================== */
-
-.space-y-responsive > * + * {
-  margin-top: clamp(1rem, 5vw, 2rem);
-}
-
-.space-x-responsive > * + * {
-  margin-left: clamp(1rem, 5vw, 2rem);
-}
-
-
-/* ========================================================================
-   SCROLLBAR
+   RESPONSIVE SPACING & SCROLLBAR
    ======================================================================== */
 
 ::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050718;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #211044;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff2d8d;
 }
 
 @layer utilities {
@@ -201,178 +142,3 @@ section {
     display: none;
   }
 }
-
-
-/* ========================================================================
-   RETRO COMPUTER DREAMSCAPE ATMOSPHERE (Y2K / 90s-00s VAPORWAVE SUNSET)
-   ======================================================================== */
-
-.hack-bg-container {
-  background-color: #100b2e;
-}
-
-/* Layer 1: Dreamscape Atmospheric Sunset Gradient */
-.hack-bg-atmosphere {
-  background: linear-gradient(
-    180deg,
-    #100b2e 0%,
-    #171342 18%,
-    #1f1b54 36%,
-    #2e2568 56%,
-    #4a347e 75%,
-    #6c448d 88%,
-    #8f4e97 96%,
-    #a85a9b 100%
-  );
-}
-
-/* Layer 2: Nostalgic Sunset Glow & Twilight Ambient Diffusions */
-.hack-bg-ambient {
-  background:
-    radial-gradient(
-      ellipse 90% 50% at 50% 100%,
-      rgba(224, 107, 154, 0.18) 0%,
-      rgba(168, 90, 155, 0.12) 38%,
-      rgba(74, 59, 134, 0.06) 68%,
-      transparent 90%
-    ),
-    radial-gradient(
-      ellipse 75% 50% at 88% 18%,
-      rgba(41, 37, 107, 0.3) 0%,
-      rgba(118, 80, 154, 0.15) 45%,
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 70% 45% at 12% 35%,
-      rgba(74, 59, 134, 0.22) 0%,
-      rgba(168, 90, 155, 0.1) 42%,
-      transparent 68%
-    );
-}
-
-/* Layer 3: Faint CRT Monitor Scanline Texture */
-.hack-bg-crt-scanlines {
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 2px,
-    rgba(16, 11, 46, 0.35) 3px,
-    rgba(16, 11, 46, 0.35) 4px
-  );
-  opacity: 0.18;
-  mix-blend-mode: multiply;
-}
-
-/* Layer 4: CRT Screen Edge Vignette for High UI Readability & Contrast */
-.hack-bg-vignette {
-  background: radial-gradient(
-    ellipse 85% 75% at 50% 50%,
-    transparent 55%,
-    rgba(16, 11, 46, 0.65) 100%
-  );
-}
-
-/* ========================================================================
-   DREAMSCAPE SCENERY & SCROLL-REACTIVE ILLUMINATION
-   ======================================================================== */
-
-.hack-city-container {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.hack-city-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.city-window {
-  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity;
-}
-
-.city-beacon {
-  animation: pulseBeacon 4.5s ease-in-out infinite;
-}
-
-@keyframes pulseBeacon {
-  0%, 100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-
-/* ========================================================================
-   RETRO UI MICRO-INTERACTIONS & POLISH
-   ======================================================================== */
-
-/* Subtle card elevation and pink/cyan glow echo on hover */
-.retro-card-interactive {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.retro-card-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -4px rgba(0, 217, 255, 0.15),
-              0 2px 8px -2px rgba(255, 59, 141, 0.12);
-}
-
-/* Subtle online live status badge */
-.status-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #00d9ff;
-  box-shadow: 0 0 8px #00d9ff;
-  animation: statusPulse 2.5s ease-in-out infinite;
-}
-
-@keyframes statusPulse {
-  0%, 100% {
-    opacity: 0.6;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-}
-
-/* Subtle terminal screen scanline effect for code snippets */
-.terminal-screen {
-  position: relative;
-  overflow: hidden;
-}
-
-.terminal-screen::before {
-  content: " ";
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%,
-    rgba(0, 0, 0, 0.25) 50%
-  );
-  background-size: 100% 4px;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.25;
-}
-
-/* Interactive button glow shifts */
-.btn-retro-glow-cyan:hover {
-  box-shadow: 0 0 14px rgba(0, 217, 255, 0.35);
-}
-
-.btn-retro-glow-pink:hover {
-  box-shadow: 0 0 14px rgba(255, 59, 141, 0.35);
-}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Filter, ArrowLeft, Users } from "lucide-react";
 import localFont from "next/font/local";
 import { motion, AnimatePresence } from "framer-motion";
-import TiltedInfoCard from "@/components/TiltedInfoCard";
+import CyberWindow from "@/components/cyber-window";
 
 const Hacked_KerX = localFont({
   src: "../../public/fonts/Hacked-KerX.ttf",
@@ -349,125 +349,81 @@ const getRole = (batch: string) => {
 const getRoleBadgeStyle = (batch: string) => {
   switch (batch) {
     case "2022":
-      return "bg-[#8a2be2] text-white border-[#8a2be2]";
+      return "bg-[#ff2d8d]/20 text-[#ff2d8d] border-[#ff2d8d]/40";
     case "2023":
-      return "bg-[#ff1493] text-white border-[#ff1493]";
+      return "bg-[#22d3ee]/20 text-[#22d3ee] border-[#22d3ee]/40";
     case "2024":
-      return "bg-[#00ffff] text-black border-[#00ffff]";
+      return "bg-[#7C3AED]/20 text-[#7C3AED] border-[#7C3AED]/40";
     default:
-      return "bg-[#eeeeee] text-[#222] border-[#292929]";
+      return "bg-white/10 text-gray-300 border-white/20";
   }
 };
 
-function WindowControls() {
-  return (
-      <div className="flex gap-[3px]">
-        <div className="flex h-[16px] w-[16px] items-center justify-center border border-[#555] bg-[#f2f2f2] text-[8px] leading-none text-[#222]">
-          _
-        </div>
-        <div className="flex h-[16px] w-[16px] items-center justify-center border border-[#555] bg-[#f2f2f2] text-[7px] leading-none text-[#222]">
-          □
-        </div>
-        <div className="flex h-[16px] w-[16px] items-center justify-center border border-[#555] bg-[#ff8ed8] text-[8px] font-bold leading-none text-black">
-          ×
-        </div>
-      </div>
-  );
-}
-
-function MemberCard({ member, index }: { member: TeamMember; index: number }) {
+function MemberWindowCard({ member, index }: { member: TeamMember; index: number }) {
   const [imgError, setImgError] = useState(false);
+  const isPink = index % 2 === 0;
+  const accentColor = isPink ? "#ff2d8d" : "#22d3ee";
+  const exeName = `MEMBER_${String(index + 1).padStart(2, "0")}.EXE`;
 
   return (
-      <TiltedInfoCard rotateAmplitude={10} scaleOnHover={1.03} className="w-full h-full">
-        <div className="group relative w-full h-full flex flex-col">
-          {/* Cyan offset layer */}
-          <div className="pointer-events-none absolute -right-1.5 -bottom-1.5 left-1.5 top-1.5 border-2 border-[#00ffff]" />
-
-          {/* Pink offset layer */}
-          <div className="pointer-events-none absolute -top-1.5 right-1.5 -bottom-1 left-[-4px] border-2 border-[#ff1493]" />
-
-          {/* Main Light Retro Window Container */}
-          <div
-              className="relative overflow-hidden border-2 border-[#292929] bg-[#eeeeee] flex flex-col justify-between h-full"
-              style={{
-                boxShadow: "5px 5px 0 #8a2be2, -3px -3px 0 #ff1493",
-              }}
-          >
-            {/* Classic Title Bar */}
-            <div className="flex h-9 items-center justify-between border-b-2 border-[#292929] bg-gradient-to-r from-[#ff8ed8] via-[#ffc5ee] to-[#eeeeee] px-2.5">
-              <div className="flex items-center gap-1.5">
-                <div className="relative h-4 w-4 border border-[#555] bg-[#ff9edc] shadow-[1px_1px_0_#00ffff]">
-                  <div className="ml-[2px] mt-[2px] h-[5px] w-[7px] bg-[#8a2be2]" />
-                </div>
-                <span className="font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[#222] truncate max-w-[130px] sm:max-w-[160px]">
-                MEMBER_{String(index + 1).padStart(2, "0")}.EXE
+      <CyberWindow
+          title={exeName}
+          dropShadowColor={accentColor}
+          enableTilt={true}
+          className="h-full"
+      >
+        <div className="flex flex-col justify-between h-full">
+          {/* Photo Container */}
+          <div className="relative aspect-[4/5] overflow-hidden bg-[#080a1c] border border-white/10 mb-3">
+            {/* Top Right Batch Tag */}
+            <div className="absolute top-2 right-2 z-20">
+              <span className="bg-[#080a1c]/90 border border-white/20 px-2 py-0.5 font-mono text-[9px] font-bold text-white shadow-md">
+                BATCH {member.batch}
               </span>
-              </div>
-
-              <WindowControls />
             </div>
 
-            {/* Member Photo Container with Modern Glassmorphism & Neon Glow */}
-            <div className="relative p-4 sm:p-5 flex items-center justify-center bg-[#f7f7f9] border-b-2 border-[#292929] overflow-hidden">
-              {/* Subtle ambient background glow */}
-              <div className="pointer-events-none absolute inset-0 -z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[radial-gradient(ellipse_at_center,rgba(255,20,147,0.15),transparent_70%)]" />
+            <img
+                src={imgError ? "/placeholder.svg" : member.imgSrc}
+                alt={member.name}
+                onError={() => setImgError(true)}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
 
-              {/* Top Right Batch Tag Overlay */}
-              <div className="absolute top-2.5 right-2.5 z-20">
-                <span className="border-2 border-[#292929] bg-white px-2 py-0.5 font-mono text-[9px] font-bold text-[#222] shadow-[2px_2px_0_#00ffff]">
-                  BATCH {member.batch}
-                </span>
-              </div>
+            {/* Dark Bottom Gradient */}
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080a1c] to-transparent pointer-events-none" />
+          </div>
 
-              {/* Photo Frame */}
-              <div className="relative mx-auto w-[140px] h-[170px] sm:w-[160px] sm:h-[190px] overflow-hidden rounded-2xl border border-black/10 bg-white/50 backdrop-blur-sm shadow-md transition-all duration-500 group-hover:-translate-y-1 group-hover:border-[#ff1493]/60 group-hover:shadow-[0_0_25px_rgba(138,43,226,0.35)]">
-                {/* Blurred glow layer */}
-                <div className="pointer-events-none absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#ff1493] via-[#8a2be2] to-[#00ffff] opacity-0 blur-sm transition-opacity duration-500 group-hover:opacity-30" />
-
-                <img
-                  src={imgError ? "/placeholder.svg" : member.imgSrc}
-                  alt={member.name}
-                  onError={() => setImgError(true)}
-                  className="relative z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-
-                {/* Subtle gradient overlay at the bottom */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1/3 bg-gradient-to-t from-purple-950/60 to-transparent" />
-              </div>
+          {/* Details Panel */}
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span
+                  style={{ backgroundColor: accentColor }}
+                  className="w-2 h-2 shrink-0 shadow-[0_0_8px_currentColor]"
+              />
+              <h3 className="font-mono text-sm sm:text-base font-bold text-white tracking-wide truncate">
+                {member.name}
+              </h3>
             </div>
 
-            {/* Info Details Panel */}
-            <div className="bg-white p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <span className="h-2.5 w-2.5 border border-[#333] bg-[#ff1493]" />
-                  <h3 className="font-mono text-base sm:text-lg font-bold text-[#222] truncate">
-                    {member.name}
-                  </h3>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                <span
-                    className={`inline-block border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${getRoleBadgeStyle(
-                        member.batch
-                    )}`}
-                >
-                  {getRole(member.batch)}
-                </span>
-                  <span className="inline-block border border-[#ccc] bg-[#f8f8f8] px-2 py-0.5 font-mono text-[10px] text-[#666]">
-                  CSE // NITH
-                </span>
-                </div>
-              </div>
+            <div className="flex items-center gap-2 mt-2">
+              <span
+                  className={`inline-block border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${getRoleBadgeStyle(
+                      member.batch
+                  )}`}
+              >
+                {getRole(member.batch)}
+              </span>
+              <span className="text-[10px] font-mono text-gray-400">
+                CSE // NITH
+              </span>
             </div>
           </div>
         </div>
-      </TiltedInfoCard>
+      </CyberWindow>
   );
 }
 
-export default function Team() {
+export default function TeamPage() {
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
 
   const filteredMembers = useMemo(() => {
@@ -496,109 +452,93 @@ export default function Team() {
   ];
 
   return (
-      <div id="team" className="min-h-screen text-[#222] relative">
-        {/* Top Cyber Navigation Bar */}
-        <nav className="fixed top-0 left-0 right-0 z-50 border-b-2 border-[#292929] bg-[#eeeeee]/95 backdrop-blur-md py-3 shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
-          <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between">
+      <div id="team" className="min-h-screen bg-[#050718] text-white font-mono select-none relative">
+        {/* Navigation Bar */}
+        <nav className="fixed top-0 left-0 right-0 z-50 border-b-2 border-[#1e1938] bg-[#080B24]/90 backdrop-blur-md py-3.5 shadow-2xl">
+          <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between max-w-7xl">
             <div className="flex items-center gap-3">
-              <motion.a
-                  href="https://csec.nith.ac.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-10 w-10 sm:h-11 sm:w-11 border-2 border-[#292929] bg-white p-1 shadow-[3px_3px_0_#ff1493] flex items-center justify-center transition-transform hover:scale-105"
-                  whileHover={{ rotate: 10 }}
+              <Link
+                  href="/"
+                  className="h-10 w-10 border-2 border-[#1e1938] bg-[#080B24] p-1.5 flex items-center justify-center transition-transform hover:scale-105 shadow-[2px_2px_0_#ff2d8d]"
               >
                 <img
                     src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/csec-RitzmBrgdmOMfzaijUqHFSmOVA4LzO.png"
                     alt="CSEC Logo"
                     className="h-full w-full object-contain"
                 />
-              </motion.a>
+              </Link>
 
               <div>
-              <span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-[#222] block">
-                CSEC // NITH
-              </span>
-                <span className="font-mono text-[9px] text-[#8a2be2] font-semibold tracking-wide hidden sm:block">
-                COMPUTER SCIENCE ENGINEERS' COMMUNITY
-              </span>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white block">
+                  CSEC // NIT HAMIRPUR
+                </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 border-2 border-[#292929] bg-white hover:bg-[#ff8ed8] px-3 sm:px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#222] shadow-[3px_3px_0_#00ffff] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+                  className="inline-flex items-center gap-2 bg-[#211044]/90 border-2 border-[#ff2d8d] hover:border-[#22d3ee] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#22d3ee] shadow-[2px_2px_0_#ff2d8d] transition-all"
               >
-                <ArrowLeft size={13} />
+                <ArrowLeft size={14} />
                 <span>RETURN_ROOT</span>
               </Link>
-
-              <div className="hidden md:flex items-center">
-              <span
-                  className={`text-2xl lg:text-3xl font-bold text-white drop-shadow-[2px_2px_0_#8a2be2] ${Hacked_KerX.className}`}
-              >
-                HACK <span className="text-[#ff1493]">6.0</span>
-              </span>
-              </div>
             </div>
           </div>
         </nav>
 
-        {/* Main Page Container */}
+        {/* Main Content */}
         <div className="container mx-auto px-4 sm:px-6 pt-32 pb-24 max-w-7xl">
-          {/* Section Header */}
-          <div className="mb-14 text-center">
-            {/* Retro Pill Badge */}
-            <div className="mx-auto mb-6 inline-flex items-center gap-2 border-2 border-[#333] bg-white px-5 py-2 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-[#333] shadow-[5px_5px_0_#ff1493]">
-              <span className="h-3 w-3 border border-[#333] bg-[#8a2be2]" />
-              SYSTEM_DIRECTORY://COMPLETE_TEAM
+          {/* Header */}
+          <div className="mb-14 text-center flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-none bg-[#211044]/80 border-2 border-[#ff2d8d] text-[#22d3ee] text-xs font-mono uppercase tracking-widest backdrop-blur-md mb-4 shadow-[3px_3px_0_#22d3ee]">
+              <Users className="w-3.5 h-3.5 text-[#ff2d8d]" />
+              <span>SYSTEM_DIRECTORY://COMPLETE_ROSTER</span>
             </div>
 
             <h1
-                className={`mb-4 text-4xl sm:text-5xl md:text-6xl text-white drop-shadow-[4px_4px_0_#8a2be2] ${Hacked_KerX.className}`}
+                className={`mb-4 text-4xl sm:text-5xl md:text-6xl text-white drop-shadow-[0_0_20px_rgba(255,45,141,0.6)] ${Hacked_KerX.className}`}
             >
-              Team <span className="text-[#ff1493]">CSEC</span>
+              Team <span className="text-[#ff2d8d]">CSEC</span>
             </h1>
 
-            <div className="mx-auto mt-4 h-[3px] w-28 bg-gradient-to-r from-[#00ffff] via-[#8a2be2] to-[#ff1493]" />
+            <div className="mx-auto mt-2 h-1 w-28 bg-gradient-to-r from-[#ff2d8d] via-[#7C3AED] to-[#22d3ee]" />
 
-            <p className="mx-auto mt-5 max-w-2xl font-mono text-xs sm:text-sm md:text-base text-[#ffffff] font-semibold leading-relaxed">
+            <p className="mx-auto mt-4 max-w-2xl text-xs sm:text-sm md:text-base text-gray-300 leading-relaxed">
               Meet the passionate individuals who drive innovation, creativity, and technological excellence across HACK 6.0.
             </p>
           </div>
 
-          {/* Retro Filter Bar Container */}
-          <div className="mb-14">
-            <div className="mx-auto max-w-4xl border-2 border-[#292929] bg-[#eeeeee] p-4 sm:p-5 shadow-[5px_5px_0_#8a2be2]">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#222]">
-                  <Filter size={15} className="text-[#8a2be2]" />
+          {/* Filter Bar */}
+          <div className="mb-12">
+            <div className="mx-auto max-w-3xl border-2 border-[#1e1938] bg-[#080B24]/80 backdrop-blur-md p-4 sm:p-5 shadow-[4px_4px_0_#22d3ee]">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-300">
+                  <Filter size={14} className="text-[#22d3ee]" />
                   <span>FILTER_BY_BATCH:</span>
                 </div>
 
-                {/* Filter Buttons */}
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   {yearFilters.map((filter) => {
                     const isActive = selectedYear === filter.value;
                     return (
                         <button
                             key={filter.label}
                             onClick={() => setSelectedYear(filter.value)}
-                            className={`cursor-pointer border-2 border-[#292929] px-3.5 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-all ${
+                            className={`cursor-pointer border-2 border-[#1e1938] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all ${
                                 isActive
-                                    ? "bg-[#ff4fd8] text-white shadow-[3px_3px_0_#00ffff] -translate-y-0.5"
-                                    : "bg-white text-[#222] shadow-[2px_2px_0_#d9a7f0] hover:bg-[#fff0fa] hover:border-[#8a2be2] hover:shadow-[3px_3px_0_#ff1493]"
+                                    ? "bg-[#ff2d8d] text-white shadow-[2px_2px_0_#22d3ee] -translate-y-0.5"
+                                    : "bg-[#0D1230] text-gray-300 hover:border-[#22d3ee]/50 hover:text-white"
                             }`}
                         >
                           <span>{filter.label}</span>
                           <span
-                              className={`ml-1.5 px-1.5 py-0.2 text-[10px] font-bold ${
-                                  isActive ? "bg-white text-[#ff1493]" : "bg-[#eeeeee] text-[#555]"
+                              className={`ml-1.5 px-1.5 py-0.5 text-[10px] font-bold ${
+                                  isActive ? "bg-white text-[#ff2d8d]" : "bg-white/10 text-gray-400"
                               }`}
                           >
-                        {filter.count}
-                      </span>
+                            {filter.count}
+                          </span>
                         </button>
                     );
                   })}
@@ -607,50 +547,27 @@ export default function Team() {
             </div>
           </div>
 
-          {/* Team Members Responsive Grid */}
+          {/* Team Members Grid */}
           <motion.div
               layout
-              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-7 sm:gap-8"
+              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-7"
           >
             <AnimatePresence>
               {filteredMembers.map((member, index) => (
                   <motion.div
                       key={member.name}
                       layout
-                      initial={{ opacity: 0, y: 20 }}
+                      initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ duration: 0.35, delay: index * 0.02 }}
+                      transition={{ duration: 0.3 }}
                       className="h-full"
                   >
-                    <MemberCard member={member} index={index} />
+                    <MemberWindowCard member={member} index={index} />
                   </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
-
-          {/* Bottom Return To Main Page Section */}
-          <div className="mt-20 pt-10 border-t-2 border-[#4b0082] text-center">
-            <div className="mx-auto max-w-xl border-2 border-[#292929] bg-[#eeeeee] p-6 shadow-[5px_5px_0_#4b0082]">
-              <div className="flex items-center justify-center gap-2 mb-3">
-                <Users size={18} className="text-[#8a2be2]" />
-                <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#222]">
-                WANT TO CONNECT WITH OUR TEAM?
-              </span>
-              </div>
-
-              <p className="font-mono text-xs text-[#555] mb-5 leading-relaxed">
-                Reach out through our transmission channels on the main terminal or join our official Discord server.
-              </p>
-
-              <Link
-                  href="/#contact"
-                  className="inline-flex items-center gap-2 border-2 border-[#292929] bg-[#00ffff] hover:bg-[#33ffff] px-6 py-3 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-black shadow-[4px_4px_0_#ff1493] active:translate-x-0.5 active:translate-y-0.5 transition-all"
-              >
-                <span>[ TRANSMIT MESSAGE ON CONTACT GRID ]</span>
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
   );

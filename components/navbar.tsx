@@ -1,7 +1,6 @@
 "use client";
 
 import type React from "react";
-
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
@@ -16,7 +15,7 @@ import Link from "next/link";
 
 const Hacked_KerX = localFont({
   src: "../public/fonts/Hacked-KerX.ttf",
-  variable: "--custom-font", // Optional: for CSS variables
+  variable: "--custom-font",
 });
 
 const navLinks = [
@@ -50,11 +49,11 @@ export default function Navbar() {
       const isScrolled = window.scrollY > 10;
       setScrolled(isScrolled);
 
-      // Show HACK 5.0 text only when scrolled away from hero section
+      // Show HACK 6.0 text when scrolled away from top
       const heroSection = document.getElementById("home");
       if (heroSection) {
         const heroHeight = heroSection.offsetHeight;
-        setShowHackText(window.scrollY > heroHeight * 0.5);
+        setShowHackText(window.scrollY > heroHeight * 0.4);
       }
 
       // Update active section based on scroll position
@@ -62,7 +61,7 @@ export default function Navbar() {
 
       for (const section of sections.reverse()) {
         const element = document.getElementById(section);
-        if (element && window.scrollY >= element.offsetTop - 200) {
+        if (element && window.scrollY >= element.offsetTop - 220) {
           setActiveSection(section);
           break;
         }
@@ -79,22 +78,14 @@ export default function Navbar() {
       href: string
   ) => {
     e.preventDefault();
-    console.log(`handleNavLinkClick triggered with href: ${href}`);
     if (href.startsWith("/")) {
       router.push(href);
       setIsOpen(false);
       return;
     }
-    const sectionId = href.substring(1); // Remove the # from the href
-    console.log(`Extracted section ID: ${sectionId}`);
-    if (sectionId === "team") {
-      router.push("/team");
-    }
-    if (sectionId === "judges") {
-      router.push("/judges");
-    }
+    const sectionId = href.substring(1);
     scrollToSection(sectionId);
-    setIsOpen(false); // Close mobile menu if open
+    setIsOpen(false);
   };
 
   const navbarVariants = {
@@ -112,8 +103,8 @@ export default function Navbar() {
       opacity: 1,
       y: 0,
       transition: {
-        delay: i * 0.1,
-        duration: 0.5,
+        delay: i * 0.08,
+        duration: 0.4,
       },
     }),
   };
@@ -126,11 +117,11 @@ export default function Navbar() {
           className={cn(
               "fixed top-0 left-0 right-0 z-50 transition-all duration-300 font-mono select-none",
               scrolled
-                  ? "bg-[#0b0314]/90 backdrop-blur-md py-3 shadow-[0_4px_20px_rgba(0,0,0,0.5)] border-b border-[#ff2a85]/30"
+                  ? "bg-[#080B24]/85 backdrop-blur-md py-3.5 shadow-[0_4px_30px_rgba(0,0,0,0.6)] border-b border-[#7C3AED]/20"
                   : "bg-transparent py-5"
           )}
       >
-        <div className="container mx-auto px-4 flex justify-between items-center">
+        <div className="container mx-auto px-4 flex justify-between items-center max-w-7xl">
           <div className="flex items-center">
             <AnimatePresence mode="wait">
               {!showHackText ? (
@@ -146,9 +137,9 @@ export default function Navbar() {
                         href="https://csec.nith.ac.in/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="relative w-[48px] h-[48px] mr-3"
-                        whileHover={{ rotate: 360 }}
-                        transition={{ duration: 2, ease: "easeInOut" }}
+                        className="relative w-[42px] h-[42px] mr-3"
+                        whileHover={{ scale: 1.08 }}
+                        transition={{ duration: 0.2 }}
                     >
                       <Image
                           src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/csec-RitzmBrgdmOMfzaijUqHFSmOVA4LzO.png"
@@ -156,21 +147,21 @@ export default function Navbar() {
                           fill
                           className="object-contain"
                           style={{
-                            filter: "drop-shadow(0 0 8px rgba(0, 240, 255, 0.6))",
+                            filter: "drop-shadow(0 0 10px rgba(34, 211, 238, 0.6))",
                           }}
                       />
                     </motion.a>
 
                     {/* Separator */}
-                    <div className="h-7 w-px bg-gray-600 mx-3"></div>
+                    <div className="h-6 w-px bg-white/20 mx-2.5"></div>
 
                     {/* HACK Logo - Link to home section */}
                     <motion.a
                         href="#home"
                         onClick={(e) => handleNavLinkClick(e, "#home")}
-                        className="relative w-[48px] h-[48px] mr-3"
-                        whileHover={{ scale: 1.1 }}
-                        transition={{ duration: 0.3 }}
+                        className="relative w-[42px] h-[42px] mr-3"
+                        whileHover={{ scale: 1.08 }}
+                        transition={{ duration: 0.2 }}
                     >
                       <Image
                           src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image%20%2816%29_20250208_222328_0000-50pdDbAwyrTeA1mMlMT3c72vROO2oA.png"
@@ -178,7 +169,7 @@ export default function Navbar() {
                           fill
                           className="object-contain"
                           style={{
-                            filter: "drop-shadow(0 0 8px rgba(255, 42, 133, 0.6))",
+                            filter: "drop-shadow(0 0 10px rgba(255, 45, 141, 0.6))",
                           }}
                       />
                     </motion.a>
@@ -195,9 +186,9 @@ export default function Navbar() {
                     <a
                         href="#home"
                         onClick={(e) => handleNavLinkClick(e, "#home")}
-                        className="text-2xl md:text-4xl font-black text-[#ff2a85] drop-shadow-[2px_2px_0px_#00f0ff] ml-1 tracking-wider"
+                        className="text-2xl md:text-3xl font-black text-[#ff2d8d] drop-shadow-[0_0_12px_rgba(255,45,141,0.6)] ml-1 tracking-wider"
                     >
-                      HACK<span className="text-white drop-shadow-[2px_2px_0px_#ff2a85]"> 5.0</span>
+                      HACK<span className="text-white drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]"> 6.0</span>
                     </a>
                   </motion.div>
               )}
@@ -205,24 +196,29 @@ export default function Navbar() {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
-            <ul className="flex space-x-6 lg:space-x-8">
+          <div className="hidden md:flex items-center space-x-5 lg:space-x-7">
+            <ul className="flex space-x-5 lg:space-x-7">
               {navLinks.map((link, i) => {
                 const isActive = activeSection === link.href.substring(1);
                 return (
                     <motion.li key={link.name} custom={i} variants={linkVariants}>
                       <Link
                           href={link.href}
+                          onClick={(e) => {
+                            if (link.href.startsWith("#")) {
+                              handleNavLinkClick(e, link.href);
+                            }
+                          }}
                           className={cn(
-                              "text-sm lg:text-base font-semibold tracking-wide text-gray-300 hover:text-[#ff2a85] transition-colors relative py-1",
-                              isActive && "text-[#ff2a85] font-bold"
+                              "text-xs lg:text-sm font-semibold tracking-wider text-gray-300 hover:text-[#22d3ee] transition-colors relative py-1",
+                              isActive && "text-[#ff2d8d] font-bold"
                           )}
                       >
                         {link.name}
                         {isActive && (
                             <motion.div
                                 layoutId="activeIndicator"
-                                className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#ff2a85] shadow-[0_0_8px_#ff2a85]"
+                                className="absolute -bottom-1 left-0 right-0 h-[2px] bg-[#ff2d8d] shadow-[0_0_10px_#ff2d8d]"
                             />
                         )}
                       </Link>
@@ -242,7 +238,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
               >
-                <Button className="bg-[#ff2a85] hover:bg-[#ff2a85]/90 text-white font-mono font-bold uppercase tracking-wider text-sm px-5 py-2 h-auto rounded-none border border-black shadow-[3px_3px_0px_#00f0ff] transition-all">
+                <Button className="bg-[#ff2d8d] hover:bg-[#ff2d8d]/90 text-white font-mono font-bold uppercase tracking-wider text-xs sm:text-sm px-5 py-2 h-auto rounded-lg shadow-[0_0_15px_rgba(255,45,141,0.4)] border border-[#ff2d8d]/50 transition-all">
                   Apply Now
                 </Button>
               </a>
@@ -251,12 +247,12 @@ export default function Navbar() {
 
           {/* Mobile Navigation Toggle */}
           <motion.button
-              className="md:hidden text-white hover:text-[#ff2a85] p-2 transition-colors"
+              className="md:hidden text-white hover:text-[#ff2d8d] p-2 transition-colors"
               onClick={() => setIsOpen(!isOpen)}
               whileTap={{ scale: 0.9 }}
               aria-label={isOpen ? "Close menu" : "Open menu"}
           >
-            {isOpen ? <X size={28} className="text-[#ff2a85]" /> : <Menu size={28} />}
+            {isOpen ? <X size={26} className="text-[#ff2d8d]" /> : <Menu size={26} />}
           </motion.button>
         </div>
 
@@ -264,13 +260,13 @@ export default function Navbar() {
         <AnimatePresence>
           {isOpen && (
               <motion.div
-                  className="md:hidden bg-[#0e0419]/95 border-b-2 border-[#ff2a85] backdrop-blur-lg"
+                  className="md:hidden bg-[#080B24]/95 border-b border-[#7C3AED]/30 backdrop-blur-xl shadow-2xl"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.3 }}
               >
-                <div className="container mx-auto px-4 py-4">
+                <div className="container mx-auto px-4 py-5">
                   <ul className="flex flex-col space-y-3">
                     {navLinks.map((link, i) => {
                       const isActive = activeSection === link.href.substring(1);
@@ -279,25 +275,31 @@ export default function Navbar() {
                               key={link.name}
                               initial={{ opacity: 0, x: -10 }}
                               animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: i * 0.05 }}
+                              transition={{ delay: i * 0.04 }}
                           >
-                            <a
+                            <Link
                                 href={link.href}
-                                onClick={(e) => handleNavLinkClick(e, link.href)}
+                                onClick={(e) => {
+                                  if (link.href.startsWith("#")) {
+                                    handleNavLinkClick(e, link.href);
+                                  } else {
+                                    setIsOpen(false);
+                                  }
+                                }}
                                 className={cn(
-                                    "text-base font-semibold tracking-wider text-gray-300 hover:text-[#ff2a85] transition-colors block py-2 border-b border-white/5",
-                                    isActive && "text-[#ff2a85] font-bold pl-2 border-l-2 border-l-[#ff2a85]"
+                                    "text-sm font-semibold tracking-wider text-gray-300 hover:text-[#22d3ee] transition-colors block py-2 border-b border-white/5",
+                                    isActive && "text-[#ff2d8d] font-bold pl-2 border-l-2 border-l-[#ff2d8d]"
                                 )}
                             >
                               {link.name}
-                            </a>
+                            </Link>
                           </motion.li>
                       );
                     })}
                     <motion.li
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: navLinks.length * 0.05 }}
+                        transition={{ delay: navLinks.length * 0.04 }}
                         className="pt-2"
                     >
                       <a
@@ -305,7 +307,7 @@ export default function Navbar() {
                           target="_blank"
                           rel="noopener noreferrer"
                       >
-                        <Button className="bg-[#ff2a85] hover:bg-[#ff2a85]/90 text-white w-full border border-black shadow-[3px_3px_0px_#00f0ff] font-mono font-bold uppercase tracking-wider text-base py-2.5 rounded-none">
+                        <Button className="bg-[#ff2d8d] hover:bg-[#ff2d8d]/90 text-white w-full shadow-[0_0_15px_rgba(255,45,141,0.4)] font-mono font-bold uppercase tracking-wider text-sm py-2.5 rounded-lg">
                           Apply Now
                         </Button>
                       </a>
