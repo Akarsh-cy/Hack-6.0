@@ -497,7 +497,7 @@ export default function TeamPage() {
             </div>
 
             <h1
-                className={`mb-4 text-4xl sm:text-5xl md:text-6xl text-white drop-shadow-[0_0_20px_rgba(255,45,141,0.6)] ${Hacked_KerX.className}`}
+                className={`mb-4 text-3xl sm:text-5xl md:text-6xl text-white drop-shadow-[0_0_20px_rgba(255,45,141,0.6)] ${Hacked_KerX.className}`}
             >
               Team <span className="text-[#ff2d8d]">CSEC</span>
             </h1>

@@ -189,7 +189,7 @@ export default function PrizeSection() {
             </div>
 
             <h2
-                className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
+                className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
             >
               <span className="text-white">PRIZE </span>
               <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">POOL</span>
@@ -228,15 +228,15 @@ export default function PrizeSection() {
                 >
                   <div className="flex flex-col justify-between items-center text-center h-full relative z-10 py-2">
                     <div className="w-full">
-                      <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#ff2d8d]/15 border-2 border-[#ff2d8d]/50 shadow-[3px_3px_0_#22d3ee] flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform duration-300">
-                        <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-[#ff2d8d] drop-shadow-[0_0_12px_#ff2d8d]" />
+                      <div className="w-14 h-14 sm:w-20 sm:h-20 bg-[#ff2d8d]/15 border-2 border-[#ff2d8d]/50 shadow-[3px_3px_0_#22d3ee] flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform duration-300">
+                        <Trophy className="w-7 h-7 sm:w-10 sm:h-10 text-[#ff2d8d] drop-shadow-[0_0_12px_#ff2d8d]" />
                       </div>
 
-                      <h3 className="text-xl sm:text-2xl font-mono font-black mb-1 text-white tracking-wider uppercase">
+                      <h3 className="text-lg sm:text-2xl font-mono font-black mb-1 text-white tracking-wider uppercase">
                         GRAND CHAMPION
                       </h3>
 
-                      <div className="text-4xl sm:text-5xl font-mono font-black text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)] mb-3">
+                      <div className="text-3xl sm:text-5xl font-mono font-black text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)] mb-3">
                         ₹40,000
                       </div>
 
@@ -245,17 +245,17 @@ export default function PrizeSection() {
                       </p>
                     </div>
 
-                    <div className="w-full grid grid-cols-3 gap-2 py-3 px-4 bg-[#080a1c] border border-white/10 text-center font-mono relative z-10 shadow-[inset_1px_1px_0_rgba(255,255,255,0.05)]">
-                      <div className="border-r border-white/10 pr-2">
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">AI/ML</span>
+                    <div className="w-full grid grid-cols-3 gap-1 sm:gap-2 py-2 sm:py-3 px-2 sm:px-4 bg-[#080a1c] border border-white/10 text-center font-mono relative z-10 shadow-[inset_1px_1px_0_rgba(255,255,255,0.05)]">
+                      <div className="border-r border-white/10 pr-1 sm:pr-2">
+                        <span className="block text-[9px] sm:text-[10px] text-gray-400 font-bold uppercase">AI/ML</span>
                         <span className="text-xs sm:text-sm font-bold text-[#ff2d8d]">₹30,000</span>
                       </div>
-                      <div className="border-r border-white/10 pr-2">
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">WEB3</span>
+                      <div className="border-r border-white/10 pr-1 sm:pr-2">
+                        <span className="block text-[9px] sm:text-[10px] text-gray-400 font-bold uppercase">WEB3</span>
                         <span className="text-xs sm:text-sm font-bold text-[#22d3ee]">₹30,000</span>
                       </div>
                       <div>
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">OPEN</span>
+                        <span className="block text-[9px] sm:text-[10px] text-gray-400 font-bold uppercase">OPEN</span>
                         <span className="text-xs sm:text-sm font-bold text-[#7C3AED]">₹30,000</span>
                       </div>
                     </div>

@@ -36,18 +36,19 @@ export default function Hero3DCity() {
     // 80s Sunset Atmospheric Fog
     scene.fog = new THREE.FogExp2(0x190c33, 0.013);
 
-    const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 1000);
+    const isMobile = width < 768;
+    const camera = new THREE.PerspectiveCamera(isMobile ? 58 : 48, width / height, 0.1, 1000);
     // Position camera just behind and slightly above the hero sports car
     camera.position.set(0.6, 2.2, 7.8);
     camera.lookAt(0, 1.6, -18);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: true,
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
@@ -578,6 +579,8 @@ export default function Hero3DCity() {
       if (!container) return;
       width = container.clientWidth || window.innerWidth;
       height = container.clientHeight || window.innerHeight;
+      const mobileView = width < 768;
+      camera.fov = mobileView ? 58 : 48;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);

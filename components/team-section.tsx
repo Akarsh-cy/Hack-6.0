@@ -221,7 +221,7 @@ export default function TeamSection() {
                     </div>
 
                     <h2
-                        className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
+                        className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
                     >
                         Lead <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">Organizers</span>
                     </h2>
@@ -237,7 +237,7 @@ export default function TeamSection() {
                 <div className="space-y-16">
                     {teamData.map((group) => (
                         <div key={group.title}>
-                            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                 {group.members.map((member, memberIndex) => (
                                     <TeamMemberWindow
                                         key={member.name}

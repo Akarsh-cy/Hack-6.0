@@ -217,7 +217,7 @@ export default function TimelineSection() {
             </div>
 
             <h2
-                className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
+                className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
             >
               <span className="text-white">EVENT </span>
               <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">TIMELINE</span>
@@ -233,17 +233,17 @@ export default function TimelineSection() {
           {/* Timeline Track Container */}
           <div ref={containerRef} className="relative max-w-5xl mx-auto py-8">
             {/* Ambient Track Backing with Neon Hue */}
-            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#ff2d8d]/30 via-[#7C3AED]/20 to-[#22d3ee]/30 transform md:-translate-x-1/2" />
+            <div className="absolute left-4 sm:left-6 md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#ff2d8d]/30 via-[#7C3AED]/20 to-[#22d3ee]/30 transform md:-translate-x-1/2" />
 
             {/* Glowing Aurora Progress Line */}
             <motion.div
-                className="absolute left-6 md:left-1/2 top-0 w-[3px] bg-gradient-to-b from-[#ff2d8d] via-[#7C3AED] to-[#22d3ee] origin-top z-10 transform md:-translate-x-1/2 shadow-[0_0_15px_#22d3ee,0_0_25px_#ff2d8d]"
+                className="absolute left-4 sm:left-6 md:left-1/2 top-0 w-[3px] bg-gradient-to-b from-[#ff2d8d] via-[#7C3AED] to-[#22d3ee] origin-top z-10 transform md:-translate-x-1/2 shadow-[0_0_15px_#22d3ee,0_0_25px_#ff2d8d]"
                 style={{ height: timelineHeight }}
             />
 
             {/* Particle Sparkle Fountain Head */}
             <motion.div
-                className="absolute left-6 md:left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+                className="absolute left-4 sm:left-6 md:left-1/2 -translate-x-1/2 z-20 pointer-events-none"
                 style={{ top: cometTop }}
             >
               <SparkleEmitter />
@@ -262,7 +262,7 @@ export default function TimelineSection() {
                           boxShadow: `0 0 14px ${event.accentColor}`,
                           borderColor: event.accentColor,
                         }}
-                        className="absolute left-6 md:left-1/2 top-6 w-4 h-4 bg-[#080B24] border-2 rounded-full transform -translate-x-1/2 z-20 flex items-center justify-center transition-all duration-300"
+                        className="absolute left-4 sm:left-6 md:left-1/2 top-6 w-4 h-4 bg-[#080B24] border-2 rounded-full transform -translate-x-1/2 z-20 flex items-center justify-center transition-all duration-300"
                     >
                       <div
                           style={{ backgroundColor: event.accentColor }}
@@ -278,7 +278,7 @@ export default function TimelineSection() {
                     >
                       <div className="hidden md:block md:w-1/2" />
                       <div
-                          className={`pl-14 md:pl-0 md:w-1/2 ${
+                          className={`pl-10 sm:pl-14 md:pl-0 md:w-1/2 ${
                               isLeft ? "md:pl-10" : "md:pr-10"
                           }`}
                       >

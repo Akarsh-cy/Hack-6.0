@@ -137,7 +137,7 @@ export default function Navbar() {
                         href="https://csec.nith.ac.in/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="relative w-[42px] h-[42px] mr-3"
+                        className="relative w-[34px] h-[34px] sm:w-[42px] sm:h-[42px] mr-2 sm:mr-3 shrink-0"
                         whileHover={{ scale: 1.08 }}
                         transition={{ duration: 0.2 }}
                     >
@@ -153,13 +153,13 @@ export default function Navbar() {
                     </motion.a>
 
                     {/* Separator */}
-                    <div className="h-6 w-px bg-white/20 mx-2.5"></div>
+                    <div className="h-5 sm:h-6 w-px bg-white/20 mx-1.5 sm:mx-2.5 shrink-0"></div>
 
                     {/* HACK Logo - Link to home section */}
                     <motion.a
                         href="#home"
                         onClick={(e) => handleNavLinkClick(e, "#home")}
-                        className="relative w-[42px] h-[42px] mr-3"
+                        className="relative w-[34px] h-[34px] sm:w-[42px] sm:h-[42px] mr-2 sm:mr-3 shrink-0"
                         whileHover={{ scale: 1.08 }}
                         transition={{ duration: 0.2 }}
                     >
@@ -247,7 +247,7 @@ export default function Navbar() {
 
           {/* Mobile Navigation Toggle */}
           <motion.button
-              className="md:hidden text-white hover:text-[#ff2d8d] p-2 transition-colors"
+              className="md:hidden text-white hover:text-[#ff2d8d] p-2 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors shrink-0"
               onClick={() => setIsOpen(!isOpen)}
               whileTap={{ scale: 0.9 }}
               aria-label={isOpen ? "Close menu" : "Open menu"}
@@ -260,14 +260,14 @@ export default function Navbar() {
         <AnimatePresence>
           {isOpen && (
               <motion.div
-                  className="md:hidden bg-[#080B24]/95 border-b border-[#7C3AED]/30 backdrop-blur-xl shadow-2xl"
+                  className="md:hidden bg-[#080B24]/95 border-b border-[#7C3AED]/30 backdrop-blur-xl shadow-2xl max-h-[80vh] overflow-y-auto"
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.3 }}
               >
-                <div className="container mx-auto px-4 py-5">
-                  <ul className="flex flex-col space-y-3">
+                <div className="container mx-auto px-4 py-4">
+                  <ul className="flex flex-col space-y-2.5">
                     {navLinks.map((link, i) => {
                       const isActive = activeSection === link.href.substring(1);
                       return (

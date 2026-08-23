@@ -113,7 +113,7 @@ export default function ContactSection() {
           </div>
 
           <h2
-            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-[0.15em] uppercase text-white ${Hacked_KerX.className}`}
+            className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-[0.1em] sm:tracking-[0.15em] uppercase text-white ${Hacked_KerX.className}`}
           >
             GET <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">IN TOUCH</span>
           </h2>

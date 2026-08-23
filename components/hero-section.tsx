@@ -21,21 +21,6 @@ export default function HeroSection() {
     seconds: "00",
   })
 
-  // Devfolio script
-  useEffect(() => {
-    const script = document.createElement("script")
-    script.src = "https://apply.devfolio.co/v2/sdk.js"
-    script.async = true
-    script.defer = true
-    document.body.appendChild(script)
-
-    return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script)
-      }
-    }
-  }, [])
-
   // Countdown calculation
   function calculateTimeLeft() {
     const now = new Date().getTime()
@@ -161,17 +146,17 @@ export default function HeroSection() {
             animate="show"
           >
             {/* Event Badge / Tagline */}
-            <motion.div variants={item} className="inline-block mb-4">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#211044]/80 border border-[#ff2d8d]/50 text-[#22d3ee] text-xs sm:text-sm font-mono uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_rgba(255,45,141,0.3)]">
-                <span className="w-2 h-2 rounded-full bg-[#22d3ee] animate-ping" />
+            <motion.div variants={item} className="inline-block mb-3 sm:mb-4">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[#211044]/80 border border-[#ff2d8d]/50 text-[#22d3ee] text-[10px] sm:text-xs md:text-sm font-mono uppercase tracking-wider sm:tracking-widest backdrop-blur-md shadow-[0_0_15px_rgba(255,45,141,0.3)]">
+                <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#22d3ee] animate-ping" />
                 <span>North India&apos;s Premier Hackathon</span>
               </div>
             </motion.div>
 
             {/* HACK 6.0 Heading matching Timeline typography */}
-            <motion.div variants={item} className="relative mb-4 sm:mb-6 select-none">
+            <motion.div variants={item} className="relative select-none max-w-full overflow-hidden">
               <h1
-                className={`text-6xl sm:text-8xl md:text-9xl lg:text-[10.5rem] tracking-wider uppercase font-black select-none leading-none ${Hacked_KerX.className}`}
+                className={`text-4xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[10.5rem] tracking-wider uppercase font-black select-none leading-none whitespace-nowrap ${Hacked_KerX.className}`}
               >
                 <span className="text-[#ff2d8d] drop-shadow-[0_0_25px_rgba(255,45,141,0.8)]">
                   HACK{" "}
@@ -185,30 +170,15 @@ export default function HeroSection() {
             {/* Hackathon Description */}
             <motion.p
               variants={item}
-              className="max-w-2xl mx-auto text-gray-200 text-sm sm:text-base md:text-lg font-mono leading-relaxed mb-6 sm:mb-8 text-shadow-sm px-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+              className="max-w-2xl mx-auto text-gray-200 text-xs sm:text-sm md:text-lg font-mono leading-relaxed text-shadow-sm px-2 sm:px-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] mt-2 sm:mt-0"
             >
               Cruise into the future of innovation. Join over 1,000+ passionate creators, developers, and visionaries for a 36-hour adrenaline-fueled building experience.
             </motion.p>
-
-            {/* Devfolio Apply Button */}
-            <motion.div variants={item} className="flex justify-center items-center">
-              <div
-                className="apply-button transform hover:scale-105 transition-transform duration-300 drop-shadow-[0_0_20px_rgba(34,211,238,0.4)]"
-                data-hackathon-slug="hack-1158"
-                data-button-theme="dark-inverted"
-                style={{
-                  height: "44px",
-                  width: "312px",
-                }}
-              >
-                Apply with Devfolio
-              </div>
-            </motion.div>
           </motion.div>
         </div>
 
         {/* Registration Countdown Timer */}
-        <div className="w-full px-4 pt-6">
+        <div className="w-full px-2 sm:px-4 pt-4 sm:pt-6">
           <motion.div
             variants={container}
             initial="hidden"
@@ -217,14 +187,14 @@ export default function HeroSection() {
           >
             <motion.div
               variants={item}
-              className="mb-3 text-center text-xs sm:text-sm md:text-base text-gray-300 font-mono tracking-widest uppercase flex items-center justify-center gap-2"
+              className="mb-2 sm:mb-3 text-center text-[10px] sm:text-xs md:text-sm text-gray-300 font-mono tracking-widest uppercase flex items-center justify-center gap-1.5 sm:gap-2"
             >
-              <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#ff2d8d]" />
+              <span className="h-px w-6 sm:w-8 bg-gradient-to-r from-transparent to-[#ff2d8d]" />
               <span>Registration Closes in</span>
-              <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#ff2d8d]" />
+              <span className="h-px w-6 sm:w-8 bg-gradient-to-l from-transparent to-[#ff2d8d]" />
             </motion.div>
 
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-4">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-3 md:gap-4">
               {Object.entries(timeLeft).map(([key, value], index) => {
                 const isPink = key === "days" || key === "seconds"
 
@@ -232,7 +202,7 @@ export default function HeroSection() {
                   <motion.div
                     key={key}
                     variants={item}
-                    className="bg-[#080a1c]/80 backdrop-blur-md p-2.5 sm:p-3.5 md:p-4 border-2 border-[#1e1938] hover:border-[#22d3ee]/60 shadow-[4px_4px_0_0_#ff2d8d,0_4px_20px_rgba(0,0,0,0.6)] hover:shadow-[4px_4px_0_0_#22d3ee,0_4px_25px_rgba(34,211,238,0.25)] flex flex-col items-center justify-center transition-all duration-300 rounded-none"
+                    className="bg-[#080a1c]/80 backdrop-blur-md p-1.5 sm:p-3 md:p-4 border-2 border-[#1e1938] hover:border-[#22d3ee]/60 shadow-[3px_3px_0_0_#ff2d8d,0_4px_20px_rgba(0,0,0,0.6)] hover:shadow-[3px_3px_0_0_#22d3ee,0_4px_25px_rgba(34,211,238,0.25)] flex flex-col items-center justify-center transition-all duration-300 rounded-none"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
@@ -241,7 +211,7 @@ export default function HeroSection() {
                     }}
                   >
                     <div
-                      className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-mono mb-0.5 ${
+                      className={`text-xl sm:text-3xl md:text-4xl lg:text-5xl font-bold font-mono mb-0.5 ${
                         isPink
                           ? "text-[#ff2d8d] drop-shadow-[0_0_12px_rgba(255,45,141,0.6)]"
                           : "text-[#22d3ee] drop-shadow-[0_0_12px_rgba(34,211,238,0.6)]"
@@ -250,7 +220,7 @@ export default function HeroSection() {
                       {value}
                     </div>
 
-                    <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 uppercase tracking-widest font-mono">
+                    <div className="text-[9px] sm:text-xs md:text-sm text-gray-300 uppercase tracking-widest font-mono">
                       {key}
                     </div>
                   </motion.div>

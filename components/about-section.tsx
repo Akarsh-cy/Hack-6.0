@@ -67,7 +67,7 @@ export default function AboutSection() {
 
           <div className="relative select-none">
             <h2
-              className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black select-none ${Hacked_KerX.className}`}
+              className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black select-none ${Hacked_KerX.className}`}
             >
               <span className="text-white">ABOUT </span>
               <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">

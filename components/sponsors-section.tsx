@@ -210,7 +210,7 @@ export default function SponsorsSection() {
                     </div>
 
                     <h2
-                        className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
+                        className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
                     >
                         Our <span className="text-[#ff2d8d] drop-shadow-[0_0_20px_rgba(255,45,141,0.6)]">Sponsors</span>
                     </h2>
@@ -238,7 +238,7 @@ export default function SponsorsSection() {
                 {/* Silver Tier */}
                 <motion.div variants={item} className="mb-14">
                     <TierHeader title={silver.tier} accentColor="#22d3ee" />
-                    <div className="mx-auto grid max-w-3xl gap-6 sm:grid-cols-2">
+                    <div className="mx-auto grid max-w-3xl gap-4 sm:gap-6 sm:grid-cols-2">
                         {silver.sponsors.map((sponsor, idx) => (
                             <SponsorCard
                                 key={sponsor.name}
@@ -251,7 +251,7 @@ export default function SponsorsSection() {
                 </motion.div>
 
                 {/* Bronze & In-Kind Tiers */}
-                <motion.div variants={item} className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-2">
+                <motion.div variants={item} className="mx-auto grid max-w-4xl gap-6 sm:gap-8 lg:grid-cols-2">
                     <div>
                         <TierHeader title={bronze.tier} accentColor="#7C3AED" />
                         <SponsorCard
@@ -263,7 +263,7 @@ export default function SponsorsSection() {
 
                     <div>
                         <TierHeader title={inKind.tier} accentColor="#ff2d8d" />
-                        <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3">
                             {inKind.sponsors.map((sponsor, idx) => (
                                 <SponsorCard
                                     key={sponsor.name}
@@ -283,8 +283,8 @@ export default function SponsorsSection() {
                         dropShadowColor="#ff2d8d"
                         enableTilt={false}
                     >
-                        <div className="p-4 text-center">
-                            <h3 className="mb-2 font-mono text-xl sm:text-2xl font-bold uppercase text-white tracking-wider">
+                        <div className="p-3 sm:p-4 text-center">
+                            <h3 className="mb-2 font-mono text-lg sm:text-2xl font-bold uppercase text-white tracking-wider">
                                 Interested in Sponsoring?
                             </h3>
 
@@ -293,7 +293,7 @@ export default function SponsorsSection() {
                             </p>
 
                             <Button
-                                className="bg-[#ff2d8d] hover:bg-[#ff2d8d]/90 text-white font-mono font-bold uppercase tracking-wider text-xs sm:text-sm px-7 py-3 rounded-none shadow-[3px_3px_0_#22d3ee] border-2 border-[#1e1938] transition-all cursor-pointer"
+                                className="bg-[#ff2d8d] hover:bg-[#ff2d8d]/90 text-white font-mono font-bold uppercase tracking-wider text-xs sm:text-sm px-4 sm:px-7 py-2.5 sm:py-3 h-auto max-w-full whitespace-normal text-center rounded-none shadow-[3px_3px_0_#22d3ee] border-2 border-[#1e1938] transition-all cursor-pointer"
                                 onClick={() => {
                                     const contactSection = document.getElementById("contact");
                                     if (contactSection) {
