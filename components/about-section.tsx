@@ -1,110 +1,181 @@
 "use client";
 
 import { Users, Trophy, Clock, Layers } from "lucide-react";
+import React from "react";
 import { motion } from "framer-motion";
-import { useInView } from "react-intersection-observer";
 import localFont from "next/font/local";
+import CyberWindow from "@/components/cyber-window";
+
+/* ========================================================================
+   FONT
+   ======================================================================== */
 
 const Hacked_KerX = localFont({
   src: "../public/fonts/Hacked-KerX.ttf",
   variable: "--custom-font",
+  fallback: ["monospace", "sans-serif"],
 });
 
+/* ========================================================================
+   ABOUT SECTION
+   ======================================================================== */
+
 export default function AboutSection() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
+  const stats = [
+    {
+      icon: Users,
+      title: "500+",
+      text: "Participants",
+      accentColor: "#ff2d8d",
+      exeName: "USERS_METRIC.EXE",
     },
-  };
-
-  const item = {
-    hidden: { y: 30, opacity: 0 },
-    show: { y: 0, opacity: 1, transition: { duration: 0.8, ease: "easeOut" } },
-  };
+    {
+      icon: Trophy,
+      title: "₹1,50,000",
+      text: "Prize Pool",
+      accentColor: "#22d3ee",
+      exeName: "BOUNTY_POOL.EXE",
+    },
+    {
+      icon: Clock,
+      title: "48 HRS",
+      text: "Coding Sprint",
+      accentColor: "#22d3ee",
+      exeName: "SPRINT_CLOCK.EXE",
+    },
+    {
+      icon: Layers,
+      title: "3 TRACKS",
+      text: "Core Domains",
+      accentColor: "#ff2d8d",
+      exeName: "DOMAIN_STACK.EXE",
+    },
+  ];
 
   return (
-    <section id="about" className="py-20 bg-background relative">
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/3 right-1/3 w-64 h-64 rounded-full bg-gray-700/20 filter blur-[100px]"></div>
-        <div className="absolute bottom-1/3 left-1/3 w-72 h-72 rounded-full bg-gray-700/20 filter blur-[120px]"></div>
-      </div>
-
-      <motion.div
-        ref={ref}
-        className="container mx-auto px-4"
-        variants={container}
-        initial="hidden"
-        animate={inView ? "show" : "hidden"}
+      <motion.section
+          id="about"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.8 }}
+          className="relative py-24 px-4 sm:px-6"
       >
-        <motion.div variants={item} className="text-center mb-16">
-          <h2 className={`text-3xl md:text-5xl  mb-4 ${Hacked_KerX.className}`}>
-            About <span className="text-primary">HACK 5.0</span>
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto"></div>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
-          <motion.div variants={item} className="px-5 md:px-0">
-            <p className="text-lg mb-6 leading-relaxed text-justify md:text-left">
-              HACK 5.0 is the fifth edition of the national-level onsite
-              hackathon organized by the Computer Science Engineers' Community
-              (CSEC) of the Department of Computer Science and Engineering, NIT
-              Hamirpur. This premier event brings together the brightest minds
-              in technology to solve real-world problems through innovation and
-              collaboration.
-            </p>
-            <p className="text-lg mb-6 leading-relaxed text-justify md:text-left">
-              Over 48 hours, participants will form teams, ideate, build, and
-              present their solutions to a panel of industry experts. With
-              mentorship, workshops, and networking opportunities, HACK 5.0 is
-              more than just a competition—it's a platform for growth, learning,
-              and technological advancement.
-            </p>
-            <p className="text-lg leading-relaxed text-justify md:text-left">
-              Whether you're a seasoned developer or just starting your coding
-              journey, HACK 5.0 welcomes all passionate individuals ready to
-              make an impact. Join us for this thrilling onsite experience and
-              push the boundaries of innovation!
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-2 gap-4 md:gap-6 mt-8 md:mt-0">
-            {[
-              { icon: Users, title: "500+", text: "Participants" },
-              { icon: Trophy, title: "₹ 1,50,000", text: "Prize Pool" },
-              { icon: Clock, title: "48", text: "Hours" },
-              { icon: Layers, title: "3", text: "Tracks" },
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                variants={item}
-                whileHover={{ y: -10, transition: { duration: 0.3 } }}
-                className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-sm p-4 md:p-6 rounded-lg border border-gray-700 flex flex-col items-center text-center shadow-lg"
+        <div className="container relative mx-auto max-w-6xl">
+          {/* HEADER */}
+          <div className="mb-16 text-center">
+            <div className="relative inline-block">
+              <h2
+                  className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-[0.15em] uppercase text-white ${Hacked_KerX.className}`}
               >
-                <div className="bg-gray-800/50 p-3 md:p-4 rounded-full mb-3 md:mb-4">
-                  <stat.icon className="w-6 h-6 md:w-8 md:h-8 text-primary" />
+                ABOUT <span className="text-[#ff2d8d]">HACK 6.0</span>
+              </h2>
+            </div>
+
+            <div className="mx-auto mt-4 h-1 w-32 bg-gradient-to-r from-[#ff2d8d] via-[#a78bfa] to-[#22d3ee] shadow-[0_0_12px_#ff2d8d]" />
+
+            <p className="mx-auto mt-5 max-w-2xl font-mono text-xs sm:text-sm md:text-base font-semibold text-[#ffffff]">
+              Explore the core specifications, architecture, and deployment
+              details behind the national hackathon.
+            </p>
+          </div>
+
+          {/* MAIN GRID */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* LEFT — ABOUT OVERVIEW WINDOW */}
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+                className="lg:col-span-7 flex flex-col"
+            >
+              <CyberWindow
+                  title="SYSTEM_MANIFEST.EXE"
+                  dropShadowColor="#ff2d8d"
+                  className="h-full"
+              >
+                <div className="space-y-4 text-xs sm:text-sm leading-relaxed text-gray-200 font-mono">
+                  <div className="border-l-4 border-[#ff2d8d] pl-3 py-1 bg-white/5 border-y border-r border-white/10">
+                    <p className="font-bold text-[#ff2d8d] uppercase text-[11px] tracking-wider">
+                      &gt; INITIATING BRIEFING SEQUENCE
+                    </p>
+                  </div>
+
+                  <p>
+                    <strong className="text-white font-black bg-[#22d3ee]/10 px-1 py-0.5 border border-[#22d3ee]/40 text-[#22d3ee]">
+                      HACK 6.0
+                    </strong>{" "}
+                    is the sixth edition of the premier national-level onsite hackathon
+                    organized by the{" "}
+                    <strong className="text-white">Computer Science Engineers&apos; Community (CSEC)</strong>{" "}
+                    of the Department of CSE, NIT Hamirpur.
+                  </p>
+
+                  <p>
+                    Over <strong className="text-white">48 continuous hours</strong>, builders, developers,
+                    and designers gather to ideate, execute, and present solutions to
+                    real-world problems, assisted by expert mentors and industry judges.
+                  </p>
+
+                  <p>
+                    Whether you&apos;re an experienced hacker or writing your first
+                    production pipeline, the platform is structured for all builders
+                    ready to push the frontiers of software and innovation.
+                  </p>
                 </div>
-                <h3 className="text-lg md:text-xl font-bold mb-1 md:mb-2">
-                  {stat.title}
-                </h3>
-                <p className="text-sm md:text-base text-gray-300">
-                  {stat.text}
-                </p>
-              </motion.div>
-            ))}
+              </CyberWindow>
+            </motion.div>
+
+            {/* RIGHT — 2x2 STAT WINDOWS */}
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+                className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4"
+            >
+              {stats.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                    <CyberWindow
+                        key={item.exeName}
+                        title={item.exeName}
+                        dropShadowColor={item.accentColor}
+                        className="h-full"
+                    >
+                      <div className="flex flex-col items-center justify-center text-center h-full">
+                        {/* ICON BADGE */}
+                        <div
+                            style={{
+                              boxShadow: `3px 3px 0px 0px ${item.accentColor}`,
+                            }}
+                            className="w-11 h-11 bg-white/5 border-2 border-white/20 flex items-center justify-center mb-3 shrink-0"
+                        >
+                          <Icon
+                              className="w-5 h-5"
+                              style={{ color: item.accentColor }}
+                          />
+                        </div>
+
+                        <h3
+                            className="font-black text-xl md:text-2xl tracking-tight"
+                            style={{ color: item.accentColor }}
+                        >
+                          {item.title}
+                        </h3>
+
+                        <p className="font-mono text-xs font-bold text-gray-300 uppercase tracking-wider mt-1">
+                          {item.text}
+                        </p>
+                      </div>
+                    </CyberWindow>
+                );
+              })}
+            </motion.div>
           </div>
         </div>
-      </motion.div>
-    </section>
+      </motion.section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Trophy,
   Gift,
@@ -8,377 +8,398 @@ import {
   Hexagon,
   Gem,
   GraduationCap,
-  Wallet,
-  Github,
 } from "lucide-react";
-import { LuMedal } from "react-icons/lu";
-import { IoMedalOutline } from "react-icons/io5";
-import { CiMedal } from "react-icons/ci";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import localFont from "next/font/local";
+import CyberWindow from "@/components/cyber-window";
 
 const Hacked_KerX = localFont({
   src: "../public/fonts/Hacked-KerX.ttf",
   variable: "--custom-font",
+  fallback: ["monospace", "sans-serif"],
 });
 
-// Optimized Confetti component for mobile performance
-const Confetti = () => {
-  // Significantly reduced number of confetti pieces for mobile
-  const confettiPieces = Array.from({ length: 15 }).map((_, i) => {
-    const size = Math.random() * 6 + 4; // Smaller pieces
-    const left = Math.random() * 100;
-    const animationDuration = Math.random() * 1 + 0.5; // Faster animation
-    const animationDelay = Math.random() * 0.2;
+const crtBootVariants = {
+  hidden: {
+    scaleY: 0.02,
+    opacity: 0,
+    filter: "brightness(3) blur(2px)",
+  },
+  visible: {
+    scaleY: 1,
+    opacity: 1,
+    filter: "brightness(1) blur(0px)",
+    transition: {
+      scaleY: {
+        duration: 0.35,
+        ease: [0.16, 1, 0.3, 1],
+      },
+      opacity: {
+        duration: 0.15,
+      },
+      filter: {
+        duration: 0.5,
+        delay: 0.15,
+      },
+    },
+  },
+};
 
-    // Reduced color palette
-    const colors = ["#E63946", "#c1121f", "#FFD700"];
+const Confetti = () => {
+  const confettiPieces = Array.from({ length: 15 }).map((_, i) => {
+    const size = Math.random() * 6 + 4;
+    const left = Math.random() * 100;
+    const animationDuration = Math.random() * 1 + 0.5;
+    const animationDelay = Math.random() * 0.2;
+    const colors = ["#ff2d8d", "#22d3ee", "#a78bfa", "#ffd319"];
     const color = colors[Math.floor(Math.random() * colors.length)];
 
     return (
-      <motion.div
-        key={i}
-        initial={{
-          top: "-5%",
-          left: `${left}%`,
-          opacity: 0,
-        }}
-        animate={{
-          top: "105%",
-          left: `${left}%`, // Removed horizontal movement for better performance
-          opacity: [0, 1, 0],
-        }}
-        transition={{
-          duration: animationDuration,
-          delay: animationDelay,
-          ease: "linear", // Simpler easing
-        }}
-        style={{
-          position: "absolute",
-          width: size,
-          height: size,
-          backgroundColor: color,
-          borderRadius: "50%", // Only using circles for better performance
-          zIndex: 10,
-        }}
-      />
+        <motion.div
+            key={i}
+            initial={{ top: "-5%", left: `${left}%`, opacity: 0 }}
+            animate={{
+              top: "105%",
+              left: `${left}%`,
+              opacity: [0, 1, 0],
+            }}
+            transition={{
+              duration: animationDuration,
+              delay: animationDelay,
+              ease: "linear",
+            }}
+            style={{
+              position: "absolute",
+              width: size,
+              height: size,
+              backgroundColor: color,
+              borderRadius: "50%",
+              boxShadow: `0 0 8px ${color}`,
+              zIndex: 10,
+            }}
+        />
     );
   });
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {confettiPieces}
-    </div>
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {confettiPieces}
+      </div>
   );
 };
 
 export default function PrizeSection() {
-  // Modified InView configuration with lower threshold and root margin
   const [sectionRef, sectionInView] = useInView({
     triggerOnce: true,
-    threshold: 0.1, // Reduced threshold for more reliable triggering
-    rootMargin: "50px 0px", // Added margin to trigger earlier
+    threshold: 0.1,
+    rootMargin: "50px 0px",
   });
 
-  // Fallback state to ensure rendering even if InView fails
   const [forcedVisible, setForcedVisible] = useState(false);
   const [showGrandPrizeConfetti, setShowGrandPrizeConfetti] = useState(false);
-  const [hasTriggeredInitialConfetti, setHasTriggeredInitialConfetti] =
-    useState(false);
-  const ref = useRef(null);
+  const [hasTriggeredInitialConfetti, setHasTriggeredInitialConfetti] = useState(false);
 
-  // Force visibility after a delay as a fallback
   useEffect(() => {
     const timer = setTimeout(() => {
       setForcedVisible(true);
     }, 1000);
-
     return () => clearTimeout(timer);
   }, []);
 
-  // Effect to handle initial confetti animation - with cleanup
   useEffect(() => {
     if ((sectionInView || forcedVisible) && !hasTriggeredInitialConfetti) {
       setShowGrandPrizeConfetti(true);
       setHasTriggeredInitialConfetti(true);
-
-      // Hide confetti after exactly 2 seconds
-      const timer = setTimeout(() => {
+      const hideTimer = setTimeout(() => {
         setShowGrandPrizeConfetti(false);
-      }, 2000);
-
-      return () => clearTimeout(timer);
+      }, 3000);
+      return () => clearTimeout(hideTimer);
     }
-  }, [sectionInView, hasTriggeredInitialConfetti, forcedVisible]);
+  }, [sectionInView, forcedVisible, hasTriggeredInitialConfetti]);
 
-  // Handle hover confetti separately with debounce
-  const handleHoverStart = () => {
-    if (!hasTriggeredInitialConfetti || !showGrandPrizeConfetti) {
-      setShowGrandPrizeConfetti(true);
-    }
-  };
-
-  const container = {
+  const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1, // Reduced for better performance
-        delayChildren: 0.2,
+        staggerChildren: 0.15,
+        delayChildren: 0.05,
       },
     },
   };
 
-  const item = {
-    hidden: { y: 20, opacity: 0 },
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
     visible: {
-      y: 0,
       opacity: 1,
-      transition: { duration: 0.6, ease: "easeOut" },
+      y: 0,
+      transition: { duration: 0.5 },
     },
   };
 
+  const trackPrizes = [
+    {
+      id: "track-aiml",
+      icon: Lightbulb,
+      title: "AI/ML Track",
+      amount: "₹30,000",
+      color: "#22d3ee",
+      filename: "TRACK_AIML.EXE",
+      description: "Outstanding performance and creative solutions in AI & Machine Learning",
+      distribution: [
+        { position: "1st", amount: "₹15,000" },
+        { position: "2nd", amount: "₹10,000" },
+        { position: "3rd", amount: "₹5,000" },
+      ],
+    },
+    {
+      id: "track-blockchain",
+      icon: Hexagon,
+      title: "Blockchain Track",
+      amount: "₹30,000",
+      color: "#ff2d8d",
+      filename: "TRACK_BLOCKCHAIN.EXE",
+      description: "Exceptional decentralized applications and Web3 solutions",
+      distribution: [
+        { position: "1st", amount: "₹15,000" },
+        { position: "2nd", amount: "₹10,000" },
+        { position: "3rd", amount: "₹5,000" },
+      ],
+    },
+    {
+      id: "track-open",
+      icon: Gem,
+      title: "Open Innovation Track",
+      amount: "₹30,000",
+      color: "#22d3ee",
+      filename: "TRACK_OPEN.EXE",
+      description: "Breakthrough ideas and creative hacks outside specialized tracks",
+      distribution: [
+        { position: "1st", amount: "₹15,000" },
+        { position: "2nd", amount: "₹10,000" },
+        { position: "3rd", amount: "₹5,000" },
+      ],
+    },
+  ];
+
+  const specialCategories = [
+    {
+      id: "special-girls",
+      icon: Gift,
+      title: "All Girls Team",
+      amount: "₹10,000",
+      color: "#ff2d8d",
+      filename: "CATEGORY_GIRLS.DLL",
+      description: "Best hack developed by an all-female team.",
+    },
+    {
+      id: "special-beginners",
+      icon: GraduationCap,
+      title: "Beginners Team",
+      amount: "₹10,000",
+      color: "#22d3ee",
+      filename: "CATEGORY_BEGINNERS.DLL",
+      description: "Best hack by a first-year beginner team.",
+    },
+  ];
+
   return (
-    <section
-      id="prizes"
-      className="py-20 bg-background relative"
-      ref={sectionRef}
-    >
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/4 right-1/4 w-72 h-72 rounded-full bg-gray-700/20 filter blur-[120px]"></div>
-        <div className="absolute bottom-1/2 left-1/2 w-80 h-80 rounded-full bg-gray-700/20 filter blur-[100px]"></div>
-      </div>
-
-      <motion.div
-        className="container mx-auto px-4"
-        variants={container}
-        initial="hidden"
-        // Use forcedVisible as a fallback if sectionInView fails
-        animate={sectionInView || forcedVisible ? "visible" : "hidden"}
+      <section
+          id="prizes"
+          className="py-16 md:py-24 relative overflow-hidden text-white font-mono select-none"
       >
-        <motion.div variants={item} className="text-center mb-16">
-          <h2 className={`text-3xl md:text-5xl mb-4 ${Hacked_KerX.className}`}>
-            Prize <span className="text-primary">Pool</span>
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
-          <p className="text-xl max-w-2xl mx-auto text-gray-300">
-            Celebrating excellence with substantial rewards for groundbreaking
-            achievements
-          </p>
-        </motion.div>
+        <div ref={sectionRef} className="max-w-6xl mx-auto px-4 sm:px-6">
+          {/* Section Header */}
+          <motion.div
+              variants={crtBootVariants}
+              initial="hidden"
+              animate={sectionInView || forcedVisible ? "visible" : "hidden"}
+              className="text-center mb-12 md:mb-16 flex flex-col items-center"
+          >
+            {/* Retro Directory Tag Header */}
+            <div className="relative mb-3 inline-block">
+              <div className="absolute inset-0 bg-[#ff2d8d] translate-x-1 translate-y-1"></div>
+              <div className="relative bg-white text-black px-4 py-1 text-xs md:text-sm font-bold tracking-widest border-2 border-black flex items-center gap-2">
+                <span className="w-2.5 h-2.5 bg-[#9333ea] inline-block"></span>
+                DIRECTORY_03 // PRIZES
+              </div>
+            </div>
 
-        {/* Grand Prize with Confetti Effect */}
-        <motion.div
-          variants={item}
-          className="max-w-xs sm:max-w-sm mx-auto mb-12 md:mb-16 relative"
-          onHoverStart={() => setShowGrandPrizeConfetti(true)}
-          onHoverEnd={() => setShowGrandPrizeConfetti(false)}
-          ref={ref}
-        >
-          <div className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-sm rounded-lg border border-gray-700 p-6 md:p-8 text-center transform transition-all hover:-translate-y-2 duration-300 shadow-lg relative z-10 h-full">
-            <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-4 md:mb-6">
-              <Trophy className="w-8 h-8 md:w-10 md:h-10 text-primary" />
-            </div>
-            <h3 className="text-xl md:text-2xl font-bold mb-1 md:mb-2">
-              Grand Prize
-            </h3>
-            <div className="text-3xl md:text-4xl font-bold text-primary mb-3 md:mb-4">
-              ₹40,000
-            </div>
-            <p className="text-gray-300">
-              Grand prize for exceptional achievement and innovation
+            <h2
+                className={`text-4xl md:text-6xl tracking-wider uppercase font-black ${Hacked_KerX.className}`}
+            >
+              <span className="text-white drop-shadow-[2px_2px_0px_#22d3ee]">PRIZE </span>
+              <span className="text-[#ff2d8d] drop-shadow-[2px_2px_0px_#22d3ee]">POOL</span>
+            </h2>
+
+            <p className="text-gray-300 text-xs sm:text-sm mt-3 tracking-widest uppercase">
+              Compete, innovate, and claim your share of the bounty
             </p>
-          </div>
+          </motion.div>
 
-          {/* Confetti animation - only render when needed */}
-          {showGrandPrizeConfetti && <Confetti />}
-        </motion.div>
-
-        {/* Track Prizes - Updated to match grand prize size */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-12 md:mb-16">
-          {[
-            {
-              icon: Lightbulb,
-              title: "AI/ML Track",
-              amount: "₹30,000",
-              description:
-                "Outstanding performance and creative solutions in AI/ML",
-              distribution: [
-                { icon: LuMedal, position: "1st", amount: "₹15,000" },
-                { icon: IoMedalOutline, position: "2nd", amount: "₹10,000" },
-                { icon: CiMedal, position: "3rd", amount: "₹5,000" },
-              ],
-            },
-            {
-              icon: Hexagon,
-              title: "Blockchain & DeFi Track",
-              amount: "₹30,000",
-              description: "Excellence in execution of Blockchain & DeFi",
-              distribution: [
-                { icon: LuMedal, position: "1st", amount: "₹15,000" },
-                { icon: IoMedalOutline, position: "2nd", amount: "₹10,000" },
-                { icon: CiMedal, position: "3rd", amount: "₹5,000" },
-              ],
-            },
-            {
-              icon: Gift,
-              title: "Open Innovation",
-              amount: "₹30,000",
-              description: "Innovative solutions and creative problem-solving",
-              distribution: [
-                { icon: LuMedal, position: "1st", amount: "₹15,000" },
-                { icon: IoMedalOutline, position: "2nd", amount: "₹10,000" },
-                { icon: CiMedal, position: "3rd", amount: "₹5,000" },
-              ],
-            },
-          ].map((prize, index) => (
-            <motion.div key={index} variants={item} className="h-full">
-              <div className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-sm rounded-lg border border-gray-700 p-6 md:p-8 text-center transform transition-all hover:-translate-y-2 duration-300 shadow-lg relative group overflow-hidden h-full">
-                <div className="transition-all duration-300 group-hover:opacity-0">
-                  <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-4 md:mb-6">
-                    <prize.icon className="w-8 h-8 md:w-10 md:h-10 text-primary" />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-bold mb-1 md:mb-2">
-                    {prize.title}
-                  </h3>
-                  <div className="text-3xl md:text-4xl font-bold text-primary mb-3 md:mb-4">
-                    {prize.amount}
-                  </div>
-                  <p className="text-gray-300">{prize.description}</p>
-                </div>
-
-                {/* Prize distribution on hover */}
-                <div className="absolute inset-0 bg-background/90 flex flex-col justify-center items-center p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <h3 className="text-2xl font-bold mb-4 text-primary">
-                    {prize.title}
-                  </h3>
-                  <div className="space-y-4 w-full">
-                    {prize.distribution.map((item, i) => (
-                      <div
-                        key={i}
-                        className="flex justify-between items-center border-b border-primary/20 pb-2"
-                      >
-                        <span className="text-sm md:text-lg font-bold text-white">
-                          {" "}
-                          <item.icon className="w-4 h-4 md:w-6 md:h-6 text-white" />
-                          {item.position}
-                        </span>
-                        <span className="text-sm md:text-lg font-bold text-white">
-                          {item.amount}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="mt-4 text-sm text-gray-400">
-                    Total: {prize.amount}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Special Category Prizes */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-12 md:mb-16">
-          {[
-            {
-              icon: Gem,
-              title: "Best All Girls Team",
-              amount: "₹5,000",
-              description: "Outstanding performance by an all-girls team",
-              distribution:
-                "The team should be composed entirely of girls, ensuring full female representation.",
-            },
-            {
-              icon: GraduationCap,
-              title: "Best Beginners Hack",
-              amount: "₹5,000",
-              description: "Best hack by a beginner team",
-              distribution:
-                "The team should consist entirely of first-year students, ensuring equal experience among members.",
-            },
-          ].map((prize, index) => (
-            <motion.div key={index} variants={item} className="h-full">
-              <div className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-sm rounded-lg border border-gray-700 p-6 md:p-8 text-center transform transition-all hover:-translate-y-2 duration-300 shadow-lg relative group overflow-hidden h-full">
-                <div className="transition-all duration-300 group-hover:opacity-0">
-                  <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-4 md:mb-6">
-                    <prize.icon className="w-8 h-8 md:w-10 md:h-10 text-primary" />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-bold mb-1 md:mb-2">
-                    {prize.title}
-                  </h3>
-                  <div className="text-3xl md:text-4xl font-bold text-primary mb-3 md:mb-4">
-                    {prize.amount}
-                  </div>
-                  <p className="text-gray-300">{prize.description}</p>
-                </div>
-
-                {/* Prize distribution on hover */}
-                <div className="absolute inset-0 bg-background/90 flex flex-col justify-center items-center p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <h3 className="text-2xl font-bold mb-4 text-primary">
-                    {prize.title}
-                  </h3>
-                  <div className="space-y-4 w-full">
-                    <span className="text-lg font-bold text-white">
-                      {prize.distribution}
-                    </span>
-                  </div>
-                  <p className="mt-4 text-sm text-gray-400">
-                    Total: {prize.amount}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Sponsor Tracks Prizes*/}
-        <motion.div variants={item} className="text-center mb-16">
-          <h2 className={`text-3xl md:text-5xl mb-4 ${Hacked_KerX.className}`}>
-            Sponsor <span className="text-primary">Tracks</span>
-          </h2>
-        </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-12 md:mb-16">
-          {[
-            {
-              icon: Wallet,
-              title: "Ethereum",
-              amount: "₹8,500+",
-              description:
-                "Innovative solutions and projects built on Ethereum",
-            },
-            {
-              icon: Github,
-              title: "Best use of GitHub",
-              amount: "",
-              description:
-                "Chance to win Exicited Prizes by GitHub",
-            },
-          ].map((prize, index) => (
+          {/* Main Layout */}
+          <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate={sectionInView || forcedVisible ? "visible" : "hidden"}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+          >
+            {/* GRAND PRIZE */}
             <motion.div
-              key={index}
-              variants={item}
-              className={`h-full`}
+                variants={itemVariants}
+                className="lg:col-span-6 flex flex-col h-full"
             >
               <div
-                className={`bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-sm rounded-lg border border-gray-700 p-6 md:p-8 text-center transform transition-all hover:-translate-y-2 duration-300 shadow-lg h-full`}
+                  className="h-full relative"
+                  onMouseEnter={() => setShowGrandPrizeConfetti(true)}
+                  onMouseLeave={() => setShowGrandPrizeConfetti(false)}
               >
-                <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-16 h-16 md:w-20 md:h-20 flex items-center justify-center mx-auto mb-4 md:mb-6">
-                  <prize.icon className="w-8 h-8 md:w-10 md:h-10 text-primary" />
-                </div>
-                <h3 className="text-xl md:text-2xl font-bold mb-1 md:mb-2">
-                  {prize.title}
-                </h3>
-                <div className="text-3xl md:text-4xl font-bold text-primary mb-3 md:mb-4">
-                  {prize.amount}
-                </div>
-                <p className="text-gray-300">{prize.description}</p>
+                <CyberWindow
+                    title="GRAND_PRIZE.EXE"
+                    dropShadowColor="#ff2d8d"
+                    className="h-full"
+                >
+                  <div className="flex-1 flex flex-col justify-between items-center text-center h-full">
+                    <div>
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#2b0845] border-2 border-[#ff2d8d] shadow-[4px_4px_0px_0px_#22d3ee] flex items-center justify-center mx-auto mb-4">
+                        <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-[#22d3ee] drop-shadow-[0_0_8px_#22d3ee]" />
+                      </div>
+
+                      <h2 className="text-xl sm:text-2xl font-mono font-black mb-1 text-white tracking-wider uppercase">
+                        GRAND CHAMPION
+                      </h2>
+
+                      <div className="text-4xl sm:text-5xl font-mono font-black bg-gradient-to-r from-[#ff2d8d] via-[#7c3aed] to-[#22d3ee] bg-clip-text text-transparent mb-3">
+                        ₹40,000
+                      </div>
+
+                      <p className="text-gray-300 text-xs sm:text-sm max-w-sm mx-auto leading-relaxed mb-6 font-mono">
+                        Awarded for overall highest score, technical excellence, and impact across all domains.
+                      </p>
+                    </div>
+
+                    <div className="w-full grid grid-cols-3 gap-2 py-2.5 px-3 bg-white/5 border-2 border-white/15 text-center font-mono">
+                      <div className="border-r border-white/10 pr-1">
+                        <span className="block text-[9px] text-gray-400 font-bold">AI/ML</span>
+                        <span className="text-xs sm:text-sm font-bold text-[#ff2d8d]">₹30,000</span>
+                      </div>
+                      <div className="border-r border-white/10 pr-1">
+                        <span className="block text-[9px] text-gray-400 font-bold">WEB3</span>
+                        <span className="text-xs sm:text-sm font-bold text-[#00c2cb]">₹30,000</span>
+                      </div>
+                      <div>
+                        <span className="block text-[9px] text-gray-400 font-bold">OPEN</span>
+                        <span className="text-xs sm:text-sm font-bold text-[#7c3aed]">₹30,000</span>
+                      </div>
+                    </div>
+                  </div>
+                </CyberWindow>
+
+                {showGrandPrizeConfetti && <Confetti />}
               </div>
             </motion.div>
-          ))}
+
+            {/* TRACK PRIZES */}
+            <motion.div
+                variants={itemVariants}
+                className="lg:col-span-6 flex flex-col gap-4 justify-between"
+            >
+              {trackPrizes.map((prize) => (
+                  <CyberWindow
+                      key={prize.id}
+                      title={prize.filename}
+                      dropShadowColor={prize.color}
+                      className="flex-1"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <div
+                          style={{ boxShadow: `3px 3px 0px 0px ${prize.color}` }}
+                          className="w-10 h-10 bg-white/5 border border-white/15 flex items-center justify-center shrink-0"
+                      >
+                        <prize.icon className="w-5 h-5" style={{ color: prize.color }} />
+                      </div>
+
+                      <div className="flex-1">
+                        <div className="flex justify-between items-baseline mb-0.5">
+                          <h3 className="font-mono font-black text-sm text-white uppercase tracking-wide">
+                            {prize.title}
+                          </h3>
+                          <span
+                              style={{ color: prize.color }}
+                              className="font-mono font-black text-base"
+                          >
+                        {prize.amount}
+                      </span>
+                        </div>
+
+                        <p className="font-mono text-[11px] text-gray-400 leading-tight mb-2">
+                          {prize.description}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[9px]">
+                          {prize.distribution.map((dist, i) => (
+                              <span
+                                  key={i}
+                                  className="px-2 py-0.5 bg-white/5 text-gray-200 font-bold border border-white/15"
+                              >
+                          {dist.position}: <span style={{ color: prize.color }}>{dist.amount}</span>
+                        </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </CyberWindow>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* SPECIAL CATEGORIES */}
+          <div className="mt-12">
+            <div className="text-center mb-6">
+            <span className="inline-block px-3 py-1 bg-[#1e1e2f] border border-[#ff2d8d] text-[#ff2d8d] font-mono text-xs font-bold uppercase tracking-wider">
+              SPECIAL CATEGORIES
+            </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {specialCategories.map((prize) => (
+                  <CyberWindow
+                      key={prize.id}
+                      title={prize.filename}
+                      dropShadowColor={prize.color}
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div
+                          style={{ boxShadow: `3px 3px 0px 0px ${prize.color}` }}
+                          className="w-10 h-10 bg-white/5 border border-white/15 flex items-center justify-center shrink-0"
+                      >
+                        <prize.icon className="w-5 h-5" style={{ color: prize.color }} />
+                      </div>
+
+                      <div className="flex-1">
+                        <div className="flex justify-between items-baseline mb-0.5">
+                          <h3 className="font-mono font-black text-sm text-white uppercase tracking-wide">
+                            {prize.title}
+                          </h3>
+                          <span
+                              style={{ color: prize.color }}
+                              className="font-mono font-black text-base"
+                          >
+                        {prize.amount}
+                      </span>
+                        </div>
+
+                        <p className="font-mono text-[11px] text-gray-400 leading-tight">
+                          {prize.description}
+                        </p>
+                      </div>
+                    </div>
+                  </CyberWindow>
+              ))}
+            </div>
+          </div>
         </div>
-      </motion.div>
-    </section>
+      </section>
   );
 }

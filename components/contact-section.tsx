@@ -1,474 +1,611 @@
 "use client";
 
-import type React from "react";
-
-import { useRef, useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Mail,
   MapPin,
   Phone,
   Send,
-  User,
-  AtSign,
-  MessageSquare,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
-import { motion } from "framer-motion";
-import { useInView } from "react-intersection-observer";
-import emailjs from "@emailjs/browser";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import localFont from "next/font/local";
+
+/* ========================================================================
+   FONT
+   ======================================================================== */
 
 const Hacked_KerX = localFont({
   src: "../public/fonts/Hacked-KerX.ttf",
   variable: "--custom-font",
+  fallback: ["monospace", "sans-serif"],
 });
 
+/* ========================================================================
+   WIN9X BEVEL SYSTEM
+   ======================================================================== */
+
+const BEVEL_RAISED =
+  "inset -1px -1px 0 rgba(0,0,0,0.35), inset 1px 1px 0 rgba(255,255,255,0.65)";
+
+const BEVEL_INSET =
+  "inset 1px 1px 0 rgba(255,255,255,0.9), inset -1px -1px 0 rgba(0,0,0,0.25)";
+
+/* ========================================================================
+   CONTACT DATA
+   ======================================================================== */
+
+interface ContactItem {
+  id: string;
+  exeName: string;
+  icon: typeof Mail;
+  title: string;
+  line1: string;
+  value: string;
+  href: string;
+  accentColor: string;
+  textColor: string;
+  hoverColor: string;
+}
+
+const contactChannels: ContactItem[] = [
+  {
+    id: "email",
+    exeName: "MAIL_CLIENT.EXE",
+    icon: Mail,
+    title: "Email Dispatch",
+    line1: "Questions or sponsor inquiries?",
+    value: "csec@nith.ac.in",
+    href: "mailto:csec@nith.ac.in",
+    accentColor: "#22d3ee",
+    textColor: "#243B64",
+    hoverColor: "#ff2d8d",
+  },
+  {
+    id: "location",
+    exeName: "VENUE_COORDINATES.EXE",
+    icon: MapPin,
+    title: "Venue Location",
+    line1: "Join us onsite at the arena",
+    value: "NIT Hamirpur, HP - 177005",
+    href: "https://www.google.com/maps/search/?api=1&query=National+Institute+of+Technology+Hamirpur",
+    accentColor: "#ff2d8d",
+    textColor: "#5A315D",
+    hoverColor: "#ff2d8d",
+  },
+  {
+    id: "phone",
+    exeName: "VOICE_COMMS.EXE",
+    icon: Phone,
+    title: "Helpline Comms",
+    line1: "Student & Team Coordinators",
+    value: "+91 62306 46657 / +91 93582 57509",
+    href: "tel:+916230646657",
+    accentColor: "#22d3ee",
+    textColor: "#243B64",
+    hoverColor: "#ff2d8d",
+  },
+];
+
+/* ========================================================================
+   3D TILT CARD
+   ======================================================================== */
+
+const TiltCard = ({
+  children,
+  className = "",
+  dropShadowColor = "#ff2d8d",
+}: {
+  children: React.ReactNode;
+  className?: string;
+  dropShadowColor?: string;
+}) => {
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
+
+  const rafRef = useRef<number | null>(null);
+  const rectRef = useRef<DOMRect | null>(null);
+
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+
+  const springConfig = {
+    stiffness: 220,
+    damping: 26,
+    mass: 0.5,
+  };
+
+  const mouseX = useSpring(x, springConfig);
+  const mouseY = useSpring(y, springConfig);
+
+  const rotateX = useTransform(mouseY, [-0.5, 0.5], ["5deg", "-5deg"]);
+  const rotateY = useTransform(mouseX, [-0.5, 0.5], ["-5deg", "5deg"]);
+  const glareX = useTransform(mouseX, [-0.5, 0.5], ["10%", "90%"]);
+  const glareY = useTransform(mouseY, [-0.5, 0.5], ["10%", "90%"]);
+
+  const shadowX = useTransform(mouseX, [-0.5, 0.5], [17, -17]);
+  const shadowY = useTransform(mouseY, [-0.5, 0.5], [17, -17]);
+
+  const boxShadowValue = useTransform([shadowX, shadowY], (latest) => {
+    const [sx, sy] = latest as [number, number];
+    return `${sx}px ${sy}px 0px 0px ${dropShadowColor}, ${
+      sx * 1.6
+    }px ${sy * 1.6 + 14}px 32px -6px rgba(0,0,0,0.55)`;
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const isTouch =
+        window.matchMedia("(pointer: coarse)").matches ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0;
+      setIsTouchDevice(isTouch);
+    }
+
+    return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouchDevice) return;
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (isTouchDevice) return;
+    if (!rectRef.current) {
+      rectRef.current = e.currentTarget.getBoundingClientRect();
+    }
+
+    const rect = rectRef.current;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+    }
+
+    rafRef.current = requestAnimationFrame(() => {
+      const rawX = (clientX - rect.left) / rect.width - 0.5;
+      const rawY = (clientY - rect.top) / rect.height - 0.5;
+
+      const pctX = Math.min(0.5, Math.max(-0.5, rawX));
+      const pctY = Math.min(0.5, Math.max(-0.5, rawY));
+
+      x.set(pctX);
+      y.set(pctY);
+    });
+  };
+
+  const handleMouseLeave = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+    }
+    rectRef.current = null;
+    x.set(0);
+    y.set(0);
+    setIsPressed(false);
+  };
+
+  return (
+    <div className="perspective-[1000px] w-full h-full">
+      <motion.div
+        onMouseMove={handleMouseMove}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onMouseDown={() => setIsPressed(true)}
+        onMouseUp={() => setIsPressed(false)}
+        style={{
+          rotateX: isTouchDevice ? 0 : rotateX,
+          rotateY: isTouchDevice ? 0 : rotateY,
+          transformPerspective: 1000,
+          transformStyle: "preserve-3d",
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          WebkitFontSmoothing: "antialiased",
+          textRendering: "optimizeLegibility",
+          boxShadow: isTouchDevice
+            ? `6px 6px 0px 0px ${dropShadowColor}`
+            : boxShadowValue,
+        }}
+        animate={{
+          scale: isPressed ? 0.98 : 1,
+        }}
+        transition={{
+          duration: 0.15,
+          ease: "easeOut",
+        }}
+        className={`group relative bg-[#f4f4f6] border-2 border-[#1e1e2f] font-mono overflow-hidden select-none flex flex-col h-full will-change-transform ${className}`}
+      >
+        {!isTouchDevice && (
+          <motion.div
+            className="pointer-events-none absolute inset-0 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden"
+            style={{
+              background: useTransform([glareX, glareY], (latest) => {
+                const [gx, gy] = latest as [string, string];
+                return `radial-gradient(circle at ${gx} ${gy}, rgba(255,255,255,0.5), transparent 48%)`;
+              }),
+            }}
+          />
+        )}
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+/* ========================================================================
+   WINDOW CONTROLS
+   ======================================================================== */
+
+const WindowControls = ({
+  closeColor = "#ff2d8d",
+}: {
+  closeColor?: string;
+}) => (
+  <div className="flex items-center gap-1.5 flex-shrink-0">
+    <span
+      style={{ boxShadow: BEVEL_RAISED }}
+      className="w-4 h-4 sm:w-5 sm:h-5 bg-[#c9c9d4] text-[#25233A] flex items-center justify-center text-[10px] font-bold"
+    >
+      _
+    </span>
+    <span
+      style={{ boxShadow: BEVEL_RAISED }}
+      className="w-4 h-4 sm:w-5 sm:h-5 bg-[#c9c9d4] text-[#25233A] flex items-center justify-center text-[10px] font-bold"
+    >
+      □
+    </span>
+    <span
+      style={{
+        boxShadow: BEVEL_RAISED,
+        backgroundColor: closeColor,
+      }}
+      className="w-4 h-4 sm:w-5 sm:h-5 text-white flex items-center justify-center text-[10px] font-extrabold"
+    >
+      ×
+    </span>
+  </div>
+);
+
+/* ========================================================================
+   CONTACT SECTION
+   ======================================================================== */
+
 export default function ContactSection() {
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState({
     name: "",
     email: "",
     subject: "",
     message: "",
   });
 
-  const form = useRef<HTMLFormElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [submitError, setSubmitError] = useState(false);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
 
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  const container = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const item = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { duration: 0.8, ease: "easeOut" },
-    },
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleFocus = (fieldName: string) => {
-    setFocusedField(fieldName);
-  };
-
-  const handleBlur = () => {
-    setFocusedField(null);
-  };
-
-  const sendEmail = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setSubmitSuccess(false);
-    setSubmitError(false);
+    setSubmitStatus("idle");
 
-    if (form.current) {
-      emailjs
-        .sendForm("service_td08y99", "template_l4lxqnr", form.current, {
-          publicKey: "3CF_8jifTQV-loMu_",
-        })
-        .then(
-          (result) => {
-            console.log(result.text);
-            setSubmitSuccess(true);
-            setFormData({
-              name: "",
-              email: "",
-              subject: "",
-              message: "",
-            });
-          },
-          (error) => {
-            console.log(error.text);
-            setSubmitError(true);
-          }
-        )
-        .finally(() => {
-          setIsSubmitting(false);
-        });
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: "3fa442a1-9ac9-4751-ab62-8716bc1c6c8b",
+          name: form.name,
+          email: form.email,
+          subject: form.subject,
+          message: form.message,
+          from_name: "HACK 6.0 Contact Dispatcher",
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setSubmitStatus("success");
+        setForm({ name: "", email: "", subject: "", message: "" });
+        setTimeout(() => setSubmitStatus("idle"), 5000);
+      } else {
+        setSubmitStatus("error");
+        setTimeout(() => setSubmitStatus("idle"), 5000);
+      }
+    } catch (error) {
+      setSubmitStatus("error");
+      setTimeout(() => setSubmitStatus("idle"), 5000);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <section
+    <motion.section
       id="contact"
-      className="py-20 bg-background/80 backdrop-blur-sm relative"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.8 }}
+      className="relative py-24 px-4 sm:px-6"
     >
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/4 right-1/4 w-72 h-72 rounded-full bg-primary/10 filter blur-[120px]"></div>
-        <div className="absolute bottom-1/2 left-1/2 w-80 h-80 rounded-full bg-primary/10 filter blur-[100px]"></div>
-      </div>
+      <div className="container relative mx-auto max-w-6xl">
+        {/* HEADER */}
+        <div className="mb-16 text-center">
+          <div className="relative inline-block">
+            <h2
+              className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-[0.15em] uppercase text-white ${Hacked_KerX.className}`}
+            >
+              GET <span className="text-[#ff2d8d]">IN TOUCH</span>
+            </h2>
+          </div>
 
-      <motion.div
-        ref={ref}
-        className="container mx-auto px-4"
-        variants={container}
-        initial="hidden"
-        animate={inView ? "visible" : "hidden"}
-      >
-        <motion.div variants={item} className="text-center mb-16">
-          <h2 className={`text-3xl md:text-5xl  mb-4 ${Hacked_KerX.className}`}>
-            Get in <span className="text-primary">Touch</span>
-          </h2>
-          <div className="w-20 h-1 bg-primary mx-auto mb-6"></div>
-          <p className="text-xl max-w-2xl mx-auto text-gray-300">
-            Have questions about HACK 5.0? We're here to help! Reach out to us
-            through any of the channels below.
+          <div className="mx-auto mt-4 h-1 w-32 bg-gradient-to-r from-[#ff2d8d] via-[#a78bfa] to-[#22d3ee] shadow-[0_0_12px_#ff2d8d]" />
+
+          <p className="mx-auto mt-5 max-w-2xl font-mono text-xs sm:text-sm md:text-base font-semibold text-[#ffffff]">
+            Have queries regarding HACK 6.0? Connect with the operations grid
+            through the channels below.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-          {/* Contact Form - Fixed floating labels */}
+        {/* MAIN GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* LEFT — MESSAGE WINDOW */}
           <motion.div
-            variants={item}
-            className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-md border border-gray-700 shadow-lg rounded-xl overflow-hidden"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-7 flex flex-col"
           >
-            <div className="bg-gray-800/50 p-6 border-b border-gray-700">
-              <h3 className="text-2xl font-bold text-white flex items-center">
-                <Mail className="w-6 h-6 mr-3 text-primary" />
-                Send us a Message
-              </h3>
-              <p className="text-gray-300 mt-2">
-                We'd love to hear from you! Fill out the form below and we'll
-                get back to you as soon as possible.
-              </p>
-            </div>
+            <TiltCard dropShadowColor="#ff2d8d" className="border-2 border-black">
+              {/* TITLE BAR */}
+              <div className="bg-gradient-to-r from-[#ff2d8d] via-[#ffd6ec] to-[#f4f4f6] px-3 py-2 border-b-2 border-black flex items-center justify-between select-none shrink-0">
+                <div className="flex items-center gap-2 truncate">
+                  <span className="text-[10px] text-[#25233A] leading-none">
+                    ■
+                  </span>
+                  <span className="font-bold text-xs uppercase text-[#25233A] tracking-wider truncate">
+                    DISPATCH_MESSAGE.EXE
+                  </span>
+                </div>
+                <WindowControls closeColor="#ff2d8d" />
+              </div>
 
-            <form ref={form} onSubmit={sendEmail} className="p-8 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                <div className="relative">
-                  <label
-                    htmlFor="name"
-                    className={`absolute left-12 bg-gray-900 px-2 transition-all duration-300 z-10 ${
-                      focusedField === "name" || formData.name
-                        ? "-top-2.5 text-xs text-primary"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Your Name
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 z-10" />
+              {/* FORM BODY */}
+              <div
+                style={{ boxShadow: BEVEL_INSET }}
+                className="m-2 p-5 sm:p-7 flex-1 bg-[#f4f4f6]"
+              >
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* NAME + EMAIL */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div className="space-y-1.5">
+                      <label className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#25233A]">
+                        <span className="text-[#ff2d8d] font-black">&gt;</span>
+                        SENDER_NAME
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Alex Chen"
+                        value={form.name}
+                        onChange={(e) =>
+                          setForm({ ...form, name: e.target.value })
+                        }
+                        className="w-full border-2 border-[#1e1e2f] bg-white px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[#25233A] placeholder-[#4B556B] outline-none transition-all focus:border-[#ff2d8d] focus:shadow-[3px_3px_0_#22d3ee]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#25233A]">
+                        <span className="text-[#22d3ee] font-black">&gt;</span>
+                        SENDER_EMAIL
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="alex@domain.com"
+                        value={form.email}
+                        onChange={(e) =>
+                          setForm({ ...form, email: e.target.value })
+                        }
+                        className="w-full border-2 border-[#1e1e2f] bg-white px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[#25233A] placeholder-[#4B556B] outline-none transition-all focus:border-[#22d3ee] focus:shadow-[3px_3px_0_#ff2d8d]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* SUBJECT */}
+                  <div className="space-y-1.5">
+                    <label className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#25233A]">
+                      <span className="text-[#ff2d8d] font-black">&gt;</span>
+                      SUBJECT_HEADER
+                    </label>
                     <input
                       type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      onFocus={() => handleFocus("name")}
-                      onBlur={handleBlur}
-                      className="w-full bg-gray-900/50 text-white rounded-lg pl-12 pr-4 py-3 border border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
                       required
+                      placeholder="e.g. Hackathon Track Query / Sponsor Opportunity"
+                      value={form.subject}
+                      onChange={(e) =>
+                        setForm({ ...form, subject: e.target.value })
+                      }
+                      className="w-full border-2 border-[#1e1e2f] bg-white px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[#25233A] placeholder-[#4B556B] outline-none transition-all focus:border-[#ff2d8d] focus:shadow-[3px_3px_0_#22d3ee]"
                     />
                   </div>
-                </div>
 
-                <div className="relative">
-                  <label
-                    htmlFor="email"
-                    className={`absolute left-12 bg-gray-900 px-2 transition-all duration-300 z-10 ${
-                      focusedField === "email" || formData.email
-                        ? "-top-2.5 text-xs text-primary"
-                        : "top-3 text-gray-400"
-                    }`}
-                  >
-                    Your Email
-                  </label>
-                  <div className="relative">
-                    <AtSign className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 z-10" />
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      onFocus={() => handleFocus("email")}
-                      onBlur={handleBlur}
-                      className="w-full bg-gray-900/50 text-white rounded-lg pl-12 pr-4 py-3 border border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                  {/* MESSAGE */}
+                  <div className="space-y-1.5">
+                    <label className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#25233A]">
+                      <span className="text-[#22d3ee] font-black">&gt;</span>
+                      MESSAGE_PAYLOAD
+                    </label>
+                    <textarea
                       required
+                      rows={4}
+                      placeholder="Write your transmission here..."
+                      value={form.message}
+                      onChange={(e) =>
+                        setForm({ ...form, message: e.target.value })
+                      }
+                      className="w-full resize-none border-2 border-[#1e1e2f] bg-white px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[#25233A] placeholder-[#4B556B] outline-none transition-all focus:border-[#22d3ee] focus:shadow-[3px_3px_0_#ff2d8d]"
                     />
                   </div>
-                </div>
-              </div>
 
-              <div className="relative text-gray-600">
-                <label
-                  htmlFor="subject"
-                  className={`absolute left-4 bg-gray-900 text-gray-600 px-2 transition-all duration-300 z-10 ${
-                    focusedField === "subject" || formData.subject
-                      ? "-top-2.5 text-xs text-primary"
-                      : "top-3 text-gray-400"
-                  }`}
-                ></label>
-                <select
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  onFocus={() => handleFocus("subject")}
-                  onBlur={handleBlur}
-                  className="w-full bg-gray-900/50 text-gray-400  rounded-lg px-4 py-3 border border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all appearance-none"
-                  required
-                >
-                  <option className="text-white" value="">
-                    Select a subject
-                  </option>
-                  <option className="text-white" value="general">
-                    General Inquiry
-                  </option>
-                  <option className="text-white" value="sponsorship">
-                    Sponsorship
-                  </option>
-                  <option className="text-white" value="registration">
-                    Registration
-                  </option>
-                  <option className="text-white" value="technical">
-                    Technical Support
-                  </option>
-                </select>
-                <div className="absolute right-4 top-3.5 pointer-events-none">
-                  <svg
-                    className="w-5 h-5 text-gray-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    ></path>
-                  </svg>
-                </div>
-              </div>
-
-              <div className="relative">
-                <label
-                  htmlFor="message"
-                  className={`absolute left-12 bg-gray-900 px-2 transition-all duration-300 z-10 ${
-                    focusedField === "message" || formData.message
-                      ? "-top-2.5 text-xs text-primary"
-                      : "top-3 text-gray-400"
-                  }`}
-                >
-                  Message
-                </label>
-                <div className="relative">
-                  <MessageSquare className="absolute left-4 top-3.5 w-5 h-5 text-gray-500 z-10" />
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    onFocus={() => handleFocus("message")}
-                    onBlur={handleBlur}
-                    rows={4}
-                    className="w-full bg-gray-900/50 text-white rounded-lg pl-12 pr-4 py-3 border border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
-                    required
-                  ></textarea>
-                </div>
-              </div>
-
-              <motion.button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-primary hover:bg-primary/90 text-white transition-all px-6 py-4 rounded-lg font-semibold flex items-center justify-center space-x-2 disabled:opacity-70 shadow-[0_4px_14px_rgba(230,57,70,0.4)]"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                {isSubmitting ? (
-                  <>
-                    <svg
-                      className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
+                  {/* STATUS MESSAGES */}
+                  {submitStatus === "success" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2 border-2 border-[#1e1e2f] bg-[#e2e8f0] p-3 font-mono text-xs font-bold text-[#166534] shadow-[3px_3px_0_#22d3ee]"
                     >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                    <span>Sending...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-5 h-5 mr-2" />
-                    <span>Send Message</span>
-                  </>
-                )}
-              </motion.button>
+                      <CheckCircle2 size={16} className="shrink-0" />
+                      <span>TRANSMISSION SENT SUCCESSFULLY</span>
+                    </motion.div>
+                  )}
 
-              {submitSuccess && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-4 p-4 bg-green-500/20 border border-green-500 rounded-lg text-green-200 text-center flex items-center justify-center"
-                >
-                  <svg
-                    className="w-5 h-5 mr-2 text-green-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M5 13l4 4L19 7"
-                    ></path>
-                  </svg>
-                  Your message has been sent successfully!
-                </motion.div>
-              )}
+                  {submitStatus === "error" && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-2 border-2 border-[#1e1e2f] bg-[#ffe4e6] p-3 font-mono text-xs font-bold text-[#e11d48] shadow-[3px_3px_0_#ff2d8d]"
+                    >
+                      <AlertCircle size={16} className="shrink-0" />
+                      <span>TRANSMISSION FAILED. PLEASE RETRY.</span>
+                    </motion.div>
+                  )}
 
-              {submitError && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-4 p-4 bg-red-500/20 border border-red-500 rounded-lg text-red-200 text-center flex items-center justify-center"
-                >
-                  <svg
-                    className="w-5 h-5 mr-2 text-red-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
+                  {/* SUBMIT BUTTON */}
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 border-2 border-[#1e1e2f] bg-gradient-to-r from-[#ff2d8d] via-[#a78bfa] to-[#7c3aed] px-6 py-3.5 font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.15em] text-white shadow-[4px_4px_0_#22d3ee] transition-all hover:brightness-110 active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-60"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M6 18L18 6M6 6l12 12"
-                    ></path>
-                  </svg>
-                  There was an error sending your message. Please try again.
-                </motion.div>
-              )}
-            </form>
+                    {isSubmitting ? (
+                      <>
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        <span>TRANSMITTING...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send size={15} />
+                        <span>[ TRANSMIT MESSAGE ]</span>
+                      </>
+                    )}
+                  </button>
+                </form>
+              </div>
+            </TiltCard>
           </motion.div>
 
-          {/* Contact Cards - Improved with better colors */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* First Row: Email & Location */}
-            <motion.div
-              variants={item}
-              // whileHover={{ y: -10, transition: { duration: 0.3 } }}
-              className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-md border border-gray-700 shadow-lg rounded-xl p-6 md:p-8 text-center transition-all"
-            >
-              <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-14 h-14 md:w-16 md:h-16 flex items-center justify-center mx-auto mb-3 md:mb-4 shadow-lg">
-                <Mail className="w-6 h-6 md:w-8 md:h-8 text-primary" />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold text-white mb-1 md:mb-2">
-                Email Us
-              </h3>
-              <p className="text-sm md:text-base text-gray-300 mb-3 md:mb-4">
-                Questions? Drop us a line
-              </p>
-              <a
-                href="mailto:hack.csec.nith25@gmail.com"
-                className="text-gray-300 hover:text-primary transition-all inline-block border-b border-dashed border-gray-500 hover:border-primary pb-1"
-              >
-                hack.csec.nith25@gmail.com
-              </a>
-            </motion.div>
+          {/* RIGHT — CONTACT CARDS */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="lg:col-span-5 flex flex-col gap-5 justify-between"
+          >
+            {contactChannels.map((item) => {
+              const Icon = item.icon;
 
-            <motion.div
-              variants={item}
-              // whileHover={{ y: -10, transition: { duration: 0.3 } }}
-              className="bg-gradient-to-br from-gray-800/40 to-gray-900/80 backdrop-blur-md border border-gray-700 shadow-lg rounded-xl p-6 md:p-8 text-center transition-all"
-            >
-              <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-14 h-14 md:w-16 md:h-16 flex items-center justify-center mx-auto mb-3 md:mb-4 shadow-lg">
-                <MapPin className="w-6 h-6 md:w-8 md:h-8 text-primary" />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold text-white mb-1 md:mb-2">
-                Location
-              </h3>
-              <p className="text-sm md:text-base text-gray-300 mb-3 md:mb-4">
-                Join us at the venue
-              </p>
-              <a
-                href="https://www.google.co.in/maps/place/NIT+Hamirpur"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-primary transition-all inline-block border-b border-dashed border-gray-500 hover:border-primary pb-1"
-              >
-                NIT Hamirpur
-              </a>
-            </motion.div>
+              return (
+                <TiltCard
+                  key={item.id}
+                  dropShadowColor={item.accentColor}
+                  className="border-2 border-black"
+                >
+                  {/* TITLE BAR */}
+                  <div
+                    style={{
+                      background: `linear-gradient(to right, ${item.accentColor}, #ffd6ec 60%, #f4f4f6)`,
+                    }}
+                    className="px-3 py-1.5 border-b-2 border-[#1e1e2f] flex items-center justify-between select-none shrink-0"
+                  >
+                    <div className="flex items-center gap-2 truncate">
+                      <span className="text-[10px] text-[#25233A] leading-none">
+                        ■
+                      </span>
+                      <span className="font-bold text-xs uppercase text-[#25233A] tracking-wider truncate">
+                        {item.exeName}
+                      </span>
+                    </div>
+                    <WindowControls closeColor={item.accentColor} />
+                  </div>
 
-            {/* Second Row: Call Us (full width) */}
-            <motion.div
-              variants={item}
-              // whileHover={{ y: -10, transition: { duration: 0.3 } }}
-              className="bg-gradient-to-br from-gray-900/80 to-gray-800/40 backdrop-blur-md border border-gray-700 shadow-lg rounded-xl p-6 md:p-8 text-center transition-all md:col-span-2"
-            >
-              <div className="bg-gray-800/50 p-3 md:p-4 rounded-full w-14 h-14 md:w-16 md:h-16 flex items-center justify-center mx-auto mb-3 md:mb-4 shadow-lg">
-                <Phone className="w-6 h-6 md:w-8 md:h-8 text-primary" />
-              </div>
-              <h3 className="text-lg md:text-xl font-bold text-white mb-1 md:mb-2">
-                Call Us
-              </h3>
-              <p className="text-sm md:text-base text-gray-300 mb-3 md:mb-4">
-                Mon-Fri, 9am-5pm
-              </p>
-              <div className="flex flex-col space-y-2">
-                <a
-                  href="tel:+916267531322"
-                  className="text-gray-300 hover:text-primary transition-all border-b border-dashed border-gray-500 hover:border-primary pb-1 mx-auto"
-                >
-                  +91 6267 531 322
-                </a>
-                <a
-                  href="tel:+917023326128"
-                  className="text-gray-300 hover:text-primary transition-all border-b border-dashed border-gray-500 hover:border-primary pb-1 mx-auto"
-                >
-                  +91 70233 26128
-                </a>
-                <a
-                  href="tel:+919767592787"
-                  className="text-gray-300 hover:text-primary transition-all border-b border-dashed border-gray-500 hover:border-primary pb-1 mx-auto"
-                >
-                  +91 97675 92787
-                </a>
-              </div>
-            </motion.div>
-          </div>
+                  {/* CARD BODY */}
+                  <div
+                    style={{ boxShadow: BEVEL_INSET }}
+                    className="m-1.5 p-4 sm:p-5 flex items-start gap-4 flex-1 bg-[#f4f4f6]"
+                  >
+                    <div
+                      style={{
+                        transform: "translateZ(45px)",
+                        transformStyle: "preserve-3d",
+                        boxShadow: `3px 3px 0px 0px ${item.accentColor}`,
+                      }}
+                      className="w-11 h-11 bg-[#f4f4f6] border-2 border-[#1e1e2f] flex items-center justify-center shrink-0 transition-transform duration-300"
+                    >
+                      <Icon
+                        className="w-5 h-5"
+                        style={{ color: item.accentColor }}
+                      />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-sm text-[#25233A] uppercase tracking-wide">
+                        {item.title}
+                      </h3>
+
+                      <p className="font-mono text-[10px] sm:text-xs text-[#4B556B] mt-0.5 leading-tight">
+                        {item.line1}
+                      </p>
+
+                      {item.id === "location" ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group/loc mt-2.5 inline-flex flex-col cursor-pointer transition-all duration-200"
+                        >
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm font-bold text-[#5A315D] transition-colors duration-200 group-hover/loc:text-[#ff2d8d] underline underline-offset-4 decoration-[#5A315D]/40 group-hover/loc:decoration-[#ff2d8d]">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ff2d8d] transition-transform duration-200 group-hover/loc:-translate-y-0.5" />
+                            <span>{item.value}</span>
+                            <span className="text-[11px] text-[#ff2d8d] opacity-80 transition-transform duration-200 group-hover/loc:translate-x-0.5 group-hover/loc:-translate-y-0.5">
+                              ↗
+                            </span>
+                          </span>
+                          <span className="mt-1 font-mono text-[10px] text-[#4B556B] group-hover/loc:text-[#ff2d8d] transition-colors duration-200">
+                            Click to view location on map
+                          </span>
+                        </a>
+                      ) : (
+                        <a
+                          href={item.href}
+                          className="mt-2 inline-block font-mono text-xs sm:text-sm font-bold break-all transition-colors underline underline-offset-4 cursor-pointer text-[#243B64] hover:text-[#ff2d8d] decoration-[#243B64]/40 hover:decoration-[#ff2d8d]"
+                        >
+                          {item.value}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </TiltCard>
+              );
+            })}
+          </motion.div>
         </div>
-      </motion.div>
-    </section>
+      </div>
+    </motion.section>
   );
 }

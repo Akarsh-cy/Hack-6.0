@@ -2,46 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ========================================================================
+   THEME - 1980s NEON RETRO-FUTURISTIC MIAMI PALETTE
+   ======================================================================== */
+
 :root {
-  --background: 260 10% 10%;
-  --foreground: 0 0% 98%;
+  --background: 232 63% 6%;      /* #080B24 */
+  --foreground: 210 40% 98%;     /* #F8FAFC */
 
-  --card: 260 10% 10%;
-  --card-foreground: 0 0% 98%;
+  --card: 232 58% 9%;            /* #0D1230 */
+  --card-foreground: 210 40% 98%;
 
-  --popover: 260 10% 10%;
-  --popover-foreground: 0 0% 98%;
+  --popover: 232 58% 9%;
+  --popover-foreground: 210 40% 98%;
 
-  --primary: 354 77% 56%; /* Updated to match E63946 */
-  --primary-foreground: 0 0% 98%;
+  --primary: 331 100% 59%;       /* #FF2D8D - Neon Pink */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 355 82% 41%; /* Updated to match c1121f */
-  --secondary-foreground: 0 0% 98%;
+  --secondary: 187 88% 54%;      /* #22D3EE - Neon Cyan */
+  --secondary-foreground: 232 63% 6%;
 
-  --muted: 0 100% 24%; /* Updated to match 780000 */
-  --muted-foreground: 0 0% 70%;
+  --muted: 263 70% 58%;          /* #7C3AED - Neon Purple */
+  --muted-foreground: 215 20% 75%;
 
-  --accent: 355 82% 41%;
-  --accent-foreground: 0 0% 98%;
+  --accent: 331 100% 59%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 0 0% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 354 77% 56%;
-  --input: 354 77% 56%;
-  --ring: 354 77% 56%;
+  --border: 263 50% 30%;
+  --input: 232 40% 18%;
+  --ring: 331 100% 59%;
 
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 }
+
+/* ========================================================================
+   BASE
+   ======================================================================== */
 
 html {
   scroll-behavior: smooth;
+  background: #050718;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 body {
-  background-color: #19171b;
-  color: white;
-  font-family: "Inter", sans-serif;
+  background: #050718;
+  color: #F8FAFC;
+  font-family: var(--font-inter), "Inter", sans-serif;
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+}
+
+code, pre, kbd, samp, .font-mono {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
 }
 
 h1,
@@ -50,98 +68,72 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-display), var(--font-poppins), "Poppins", sans-serif;
+  letter-spacing: -0.015em;
 }
 
 section {
   overflow: hidden;
+  position: relative;
 }
 
-/* Add glow effects */
-.shadow-glow {
-  box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+/* ========================================================================
+   GLOBAL GLOW UTILITIES
+   ======================================================================== */
+
+.shadow-glow-pink {
+  box-shadow: 0 0 25px rgba(255, 45, 141, 0.35);
 }
 
-.shadow-glow-sm {
-  box-shadow: 0 0 10px rgba(230, 57, 70, 0.3);
+.shadow-glow-cyan {
+  box-shadow: 0 0 25px rgba(34, 211, 238, 0.35);
 }
 
-.drop-shadow-glow {
-  filter: drop-shadow(0 0 8px rgba(230, 57, 70, 0.7));
+.shadow-glow-purple {
+  box-shadow: 0 0 25px rgba(124, 58, 237, 0.35);
 }
 
-/* Animations */
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
+.drop-shadow-glow-pink {
+  filter: drop-shadow(0 0 12px rgba(255, 45, 141, 0.7));
 }
 
-.animate-float {
-  animation: float 6s ease-in-out infinite;
+.drop-shadow-glow-cyan {
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.7));
 }
 
-/* Improved transitions */
-.transition-all {
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
-}
-
-/* Scroll effects */
-.scroll-smooth {
-  scroll-behavior: smooth;
-}
-
-/* Better backdrop blur */
-.backdrop-blur-md {
+/* Glassmorphism Card Style */
+.neon-glass-card {
+  background: rgba(13, 18, 48, 0.75);
   backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
 }
 
-/* Responsive text utilities */
-@media (max-width: 640px) {
-  .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  section {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
-  }
+.neon-glass-card:hover {
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.55), 0 0 20px rgba(34, 211, 238, 0.15);
 }
 
-/* Improved touch targets for mobile */
-@media (max-width: 640px) {
-  button,
-  a {
-    cursor: default; /* Better for touch devices */
-  }
-
-  /* Ensure minimum touch target size */
-  .touch-target {
-    min-height: 44px;
-    min-width: 44px;
-  }
-}
-
-/* Responsive spacing */
-.space-y-responsive > * + * {
-  margin-top: clamp(1rem, 5vw, 2rem);
-}
-
-.space-x-responsive > * + * {
-  margin-left: clamp(1rem, 5vw, 2rem);
-}
+/* ========================================================================
+   RESPONSIVE SPACING & SCROLLBAR
+   ======================================================================== */
 
 ::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050718;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #211044;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ff2d8d;
 }
 
 @layer utilities {
@@ -149,6 +141,7 @@ section {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
